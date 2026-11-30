@@ -542,11 +542,13 @@ class Walker {
 }
 
 /* ---------------- Estado del juego ---------------- */
+
 const state = {
   scene: "exterior",
   phase: "choose", // choose → toDoor → atDoor → entering | arriving → menu
   mouse: { x: -99, y: -99 },
   hovered: null,
+  focused: null, // primer toque en pantalla táctil para ver datos
   hoverBuilding: false,
   chosenDef: null,
   door: 0,
@@ -604,8 +606,8 @@ function setupExterior() {
   const n = state.done.size;
   setMsg(
     0
-      ? `Pasa el cursor sobre un personaje y haz clic para elegirlo`
-      : "Pasa el cursor sobre un personaje y haz clic para elegirlo",
+      ? `Elige a uno de los personajes`
+      : "Elige a uno de los personajes",
   );
 }
 
@@ -815,7 +817,6 @@ function resetGame() {
 
 ui.back.addEventListener("click", () => {
   if (!state.busy) resetGame();
-  transition(setupExterior);
 });
 ui.again.addEventListener("click", () => {
   if (!state.busy) resetGame();
@@ -840,24 +841,70 @@ function walkerAt(p) {
   return null;
 }
 
-canvas.addEventListener("pointermove", (e) => {
-  state.mouse = toLogical(e);
-});
-canvas.addEventListener("pointerdown", (e) => {
-  state.mouse = toLogical(e);
-});
-canvas.addEventListener("pointerleave", () => {
+function clearFocus() {
+  state.focused = null;
+  state.hovered = null;
   state.mouse = { x: -99, y: -99 };
+}
+
+canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse") {
+    state.mouse = toLogical(e);
+  }
 });
 
-canvas.addEventListener("click", (e) => {
+canvas.addEventListener("pointerleave", (e) => {
+  if (e.pointerType === "mouse") {
+    state.mouse = { x: -99, y: -99 };
+    state.hovered = null;
+  }
+});
+
+canvas.addEventListener("pointerdown", (e) => {
   if (state.busy || state.scene !== "exterior") return;
+
   const p = toLogical(e);
+  const isTouch = e.pointerType !== "mouse";
+
+  if (isTouch) {
+    // En táctil evitamos que state.mouse quede pegado y borre el foco
+    state.mouse = { x: -99, y: -99 };
+  } else {
+    state.mouse = p;
+  }
+
   if (state.phase === "choose") {
     const w = walkerAt(p);
-    if (w) choose(w);
-    else if (inBuilding(p)) setMsg("Primero elige a un personaje 👆");
+
+    if (w) {
+      if (isTouch) {
+        // 1er toque: muestra datos (enfoca). 2do toque al mismo personaje: elige.
+        if (state.focused === w) {
+          const targetWalker = state.focused;
+          clearFocus();
+          choose(targetWalker);
+        } else {
+          if (state.focused !== w) w.hop = 16;
+          state.focused = w;
+        }
+      } else {
+        // En computador, el hover ya muestra los datos; 1 clic elige
+        clearFocus();
+        choose(w);
+      }
+      return;
+    }
+
+    // Tocó o hizo clic fuera de un personaje
+    if (isTouch) {
+      state.focused = null;
+    }
+
+    if (inBuilding(p)) {
+      setMsg("Primero elige a un personaje 👆");
+    }
   } else if (state.phase === "atDoor" && inBuilding(p)) {
+    clearFocus();
     enterBuilding();
   }
 });
@@ -914,18 +961,26 @@ function updateAmbient() {
 }
 
 function updateTooltip() {
-  const h = state.hovered;
-  if (!h) {
+  const h = state.focused || state.hovered;
+  if (!h || state.busy || state.scene !== "exterior" || state.phase !== "choose") {
     ui.tooltip.classList.add("hidden");
+    ui.tooltip.dataset.id = "";
     return;
   }
-  if (ui.tooltip.dataset.id !== h.def.id) {
-    ui.tooltip.dataset.id = h.def.id;
-    ui.tooltip.innerHTML = `${h.def.name}<small>${h.def.desc}</small><em>clic para elegir</em>`;
+
+  const hint = state.focused === h ? "toca de nuevo para elegir" : "clic o toca para elegir";
+  const key = `${h.def.id}:${hint}`;
+
+  if (ui.tooltip.dataset.key !== key) {
+    ui.tooltip.dataset.key = key;
+    ui.tooltip.innerHTML = `${h.def.name}<small>${h.def.desc}</small><em>${hint}</em>`;
   }
+
   ui.tooltip.classList.remove("hidden");
-  ui.tooltip.style.left = (h.x / W) * 100 + "%";
-  ui.tooltip.style.top = ((h.y - 30) / H) * 100 + "%";
+  const clampedX = Math.max(14, Math.min(86, (h.x / W) * 100));
+  const clampedY = Math.max(12, ((h.y - 30) / H) * 100);
+  ui.tooltip.style.left = clampedX + "%";
+  ui.tooltip.style.top = clampedY + "%";
 }
 
 function update() {
@@ -933,23 +988,40 @@ function update() {
   updateAmbient();
 
   if (state.scene === "exterior") {
-    const prev = state.hovered;
+    const prevHover = state.hovered;
     state.hovered = null;
     state.hoverBuilding = false;
-    if (!state.busy && state.phase === "choose")
+
+    if (!state.busy && state.phase === "choose") {
       state.hovered = walkerAt(state.mouse);
-    if (state.hovered && state.hovered !== prev) state.hovered.hop = 16;
+      // Si el personaje enfocado ya no existe en walkers, limpiamos
+      if (state.focused && !walkers.includes(state.focused)) {
+        state.focused = null;
+      }
+    } else {
+      state.focused = null;
+    }
+
+    if (state.hovered && state.hovered !== prevHover && state.hovered !== state.focused) {
+      state.hovered.hop = 16;
+    }
+
+    const activeChar = state.focused || state.hovered;
     walkers.forEach((w) => {
-      w.paused = w === state.hovered;
+      w.paused = w === activeChar;
     });
+
     if (state.phase === "atDoor") state.hoverBuilding = inBuilding(state.mouse);
-    canvas.classList.toggle("pointer", !!state.hovered || state.hoverBuilding);
+    canvas.classList.toggle("pointer", !!activeChar || state.hoverBuilding);
 
     walkers.forEach((w) => w.update());
     state.door += (state.doorTarget - state.door) * 0.08;
     updateTooltip();
   } else {
+    state.focused = null;
+    state.hovered = null;
     canvas.classList.remove("pointer");
+    updateTooltip();
     player.update();
     receptionist.update();
   }
