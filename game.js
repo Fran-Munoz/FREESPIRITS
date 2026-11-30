@@ -698,7 +698,7 @@ function showReceptionUI() {
   const first = state.done.size === 0;
   say(
     first
-      ? `¡Hola, <b>${state.chosenDef.name}</b>! Te damos la bienvenida al Free Spirits Center. ¿Con qué terapia quieres empezar?`
+      ? `¡Hola, <b>${state.chosenDef.name}</b>! Bienvenido al Free Spirits Center. ¿Con qué terapia quieres empezar?`
       : `¡Hola de nuevo, <b>${state.chosenDef.name}</b>! Llevas ${state.done.size} de ${THERAPIES.length}. ¿Qué terapia sigue?`,
   );
   buildMenu();
