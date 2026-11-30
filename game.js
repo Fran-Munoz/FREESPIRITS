@@ -14,24 +14,22 @@ soundInicio.volume = 0.5;
 soundInicio.loop = true;
 
 const soundReception = new Audio("sounds/reception.wav");
+soundReception.preload = "auto";
 soundReception.volume = 0.5;
 soundReception.loop = true;
 
 function playMusic(music) {
+  // Si la canción pedida ya está sonando, no hace nada (evita el reinicio)
+  if (music && !music.paused) return;
+
   soundInicio.pause();
   soundReception.pause();
 
   if (!music) return;
 
-  music.currentTime = 0;
+  music.currentTime = (music === soundInicio) ? 0.2 : 1;
 
-  const promise = music.play();
-
-  if (promise !== undefined) {
-    promise
-      .then(() => console.log("Música reproduciéndose:", music.src))
-      .catch(error => console.error("Error al reproducir música:", error));
-  }
+  music.play().catch((error) => console.error("Error al reproducir música:", error));
 }
 
 // Posiciones clave del exterior
@@ -665,23 +663,21 @@ function transition(fn) {
   state.busy = true;
   ui.fade.classList.add("on");
 
-  // Iniciar música al comenzar el fundido a negro
-  if (fn === setupReception) {
-    requestAnimationFrame(() => {
-      playMusic(soundReception);
-    });
+  // Arranca la música apenas empieza el fundido a negro
+  if (fn === setupReception || fn.name === "setupReception") {
+    playMusic(soundReception);
   }
 
   setTimeout(() => {
     fn();
-
     requestAnimationFrame(() => ui.fade.classList.remove("on"));
-
+    
     setTimeout(() => {
       state.busy = false;
     }, 450);
   }, 450);
 }
+
 /* ---------------- Interfaz HTML ---------------- */
 function setMsg(text) {
   ui.msg.textContent = text;
@@ -1499,8 +1495,12 @@ function loop(now) {
 setupExterior();
 requestAnimationFrame(loop);
 
-document.addEventListener("click", function iniciarAudio() {
-  if (state.scene === "exterior") {
-    playMusic(soundInicio);
-  }
-}, { once: true });
+document.addEventListener(
+  "click",
+  function iniciarAudio() {
+    if (state.scene === "exterior") {
+      playMusic(soundInicio);
+    }
+  },
+  { once: true },
+);
