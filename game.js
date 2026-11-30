@@ -18,18 +18,32 @@ soundReception.preload = "auto";
 soundReception.volume = 0.5;
 soundReception.loop = true;
 
+const soundCryo = new Audio("sounds/cryo.wav");
+soundCryo.preload = "auto";
+soundCryo.volume = 0.5;
+soundCryo.loop = true;
+
+const soundSkin = new Audio("sounds/skin.wav");
+soundSkin.preload = "auto";
+soundSkin.volume = 0.5;
+soundSkin.loop = true;
+
 function playMusic(music) {
   // Si la canción pedida ya está sonando, no hace nada (evita el reinicio)
   if (music && !music.paused) return;
 
   soundInicio.pause();
   soundReception.pause();
+  soundCryo.pause();
+  soundSkin.pause();
 
-  if (!music) return;
+  if (!music || isMuted) return;
 
-  music.currentTime = (music === soundInicio) ? 0.2 : 1;
+  music.currentTime = music === soundInicio ? 0.2 : 1;
 
-  music.play().catch((error) => console.error("Error al reproducir música:", error));
+  music
+    .play()
+    .catch((error) => console.error("Error al reproducir música:", error));
 }
 
 // Posiciones clave del exterior
@@ -57,6 +71,7 @@ const ui = {
   win: document.getElementById("win"),
   again: document.getElementById("btn-again"),
   progress: document.getElementById("progress"),
+  exit: document.getElementById("btn-exit"),
 };
 
 /* ---------------- Datos editables ---------------- */
@@ -88,6 +103,10 @@ const CHARACTERS = [
         g: "#f0c43a",
         F: "#e5b53c",
       },
+    },
+    therapy: {
+      sprite: "therapyHair",
+      pal: { H: "#1c1b21", h: "#111015", L: "#3c3a46" },
     },
     final: {
       sprite: "braid",
@@ -122,9 +141,13 @@ const CHARACTERS = [
         F: "#111114",
       },
     },
+      therapy: {
+        sprite: "therapyHair",
+        pal: { H: "#f3e6a6", h: "#c9b46e", L: "#fff8d6" },
+      },
     final: {
       sprite: "bowl",
-      pal: { H: "#4a3426", h: "#2e2018", L: "#74533e" },
+      pal: { H: "#4a4626", h: "#2e2018", L: "#74533e" },
     },
   },
 ];
@@ -148,22 +171,19 @@ const RECEPTIONIST = {
   },
 };
 
-const THERAPIES = [
-  {
-    id: "cryo",
-    icon: "💆",
-    name: "Cryo cerebral rebirth",
-    time: "60 min",
-    desc: "Volver a nacer, para nunca morir",
-  },
-  {
-    id: "reiki",
-    icon: "✨",
-    name: "Skin change arthoterapia",
-    time: "45 min",
-    desc: "nadie inventa nada nuevo",
-  },
-];
+/* ---------------- Terapias (cada una vive en /therapies/*.js) ----------------
+   Cada archivo se registra así:  THERAPY_GAMES.miId = { meta: {...}, start(api) {...} }
+   El menú se arma solo con las terapias registradas. */
+window.THERAPY_GAMES = window.THERAPY_GAMES || {};
+function therapies() {
+  return Object.values(THERAPY_GAMES)
+    .map((g) => ({ ...g.meta, game: g }))
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+}
+function doneCount() {
+  return therapies().filter((t) => state.done.has(t.id)).length;
+}
+let activeGame = null;
 
 /* ---------------- Sprites (10 x 16) ----------------
    H pelo · h sombra pelo · L brillo pelo · S piel · E ojos · p mejillas
@@ -262,6 +282,23 @@ const SPRITES = {
     "..WWWWWW..",
     "..wwwwww..",
   ],
+  therapyHair: [
+    "...HHHH...",
+    "..HLLHHH..",
+    ".HHHHHHHH.",
+    ".HHSSSSHH.",
+    ".HSESSESH.",
+    ".HpSSSSpH.",
+    "..SSSSSS..",
+    "...WWWW...",
+    "..WWWWWW..",
+    ".WWWWWWWW.",
+    ".SWBBBBWS.",
+    "..WWWWWW..",
+    "..WWWWWW..",
+    "..WWWWWW..",
+    "..wwwwww..",
+  ],
 };
 const FEET = ["..F....F..", "...F..F..."]; // 2 cuadros de caminata
 
@@ -317,6 +354,100 @@ const FS = [
   // ...
 ];
 const ARROW = ["#####", ".###.", "..#.."];
+
+const muteBtn = document.getElementById("btn-mute");
+const muteCanvas = document.getElementById("mute-icon");
+const muteCtx = muteCanvas ? muteCanvas.getContext("2d") : null;
+
+let isMuted = false;
+
+// Parlante pixel art (12 x 10): # = cuerpo/ondas, X = tachado cuando está muteado
+const SPEAKER_ON = [
+  ".....#....#.",
+  "....##.....#",
+  "...###....#.",
+  ".#####....#.",
+  ".#####....#.",
+  ".#####....#.",
+  "...###....#.",
+  "....##.....#",
+  ".....#....#.",
+  "............",
+];
+
+const SPEAKER_OFF = [
+  ".....#..X..X",
+  "....##...XX.",
+  "...###...XX.",
+  ".#####..X..X",
+  ".#####......",
+  ".#####..X..X",
+  "...###...XX.",
+  "....##...XX.",
+  ".....#..X..X",
+  "............",
+];
+
+function drawMuteIcon() {
+  if (!muteCtx) return;
+  muteCtx.imageSmoothingEnabled = false;
+  muteCtx.clearRect(0, 0, muteCanvas.width, muteCanvas.height);
+  const rows = isMuted ? SPEAKER_OFF : SPEAKER_ON;
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === "#") {
+        muteCtx.fillStyle = "#ffffff";
+        muteCtx.fillRect(x, y, 1, 1);
+      } else if (ch === "X") {
+        muteCtx.fillStyle = "#ff6b6b";
+        muteCtx.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+}
+
+function setMuted(muted) {
+  isMuted = muted;
+  if (muteBtn) {
+    muteBtn.classList.toggle("muted", isMuted);
+    muteBtn.setAttribute(
+      "aria-label",
+      isMuted ? "Activar música" : "Silenciar música",
+    );
+    muteBtn.title = isMuted ? "Activar música" : "Silenciar música";
+  }
+  drawMuteIcon();
+
+  [soundInicio, soundReception, soundCryo, soundSkin].forEach((s) => {
+    if (!s) return;
+    s.muted = isMuted;
+    if (isMuted) s.pause();
+  });
+
+  if (!isMuted) {
+    if (state.scene === "exterior") {
+      playMusic(soundInicio);
+    } else if (state.scene === "reception") {
+      playMusic(soundReception);
+    } else if (state.scene === "therapy") {
+      if (state.therapy === "skin" && typeof soundSkin !== "undefined") {
+        soundSkin.play().catch(() => {});
+      } else if (typeof soundCryo !== "undefined") {
+        soundCryo.play().catch(() => {});
+      }
+    }
+  }
+}
+
+if (muteBtn) {
+  muteBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    setMuted(!isMuted);
+  });
+}
+
+drawMuteIcon();
 
 /* ---------------- Utilidades de dibujo ---------------- */
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -604,11 +735,7 @@ function setupExterior() {
   ui.win.classList.add("hidden");
   ui.msg.classList.remove("top");
   const n = state.done.size;
-  setMsg(
-    0
-      ? `Elige a uno de los personajes`
-      : "Elige a uno de los personajes",
-  );
+  setMsg(0 ? `Elige a uno de los personajes` : "Elige a uno de los personajes");
 }
 
 function choose(w) {
@@ -616,6 +743,7 @@ function choose(w) {
   state.chosenDef = w.def;
   state.phase = "toDoor";
   state.hovered = null;
+  state.focused = null;
   ui.tooltip.classList.add("hidden");
   w.paused = false;
   walkers.forEach((o) => {
@@ -626,9 +754,8 @@ function choose(w) {
   const landX = w.x + (DOOR_X - w.x) * 0.45;
   w.jumpTo(landX, GROUND_Y, () => {
     w.goTo(DOOR_X, 0.6, () => {
-      state.phase = "atDoor";
       w.hop = 20;
-      setMsg("Haz clic en el centro para entrar a la recepción");
+      enterBuilding();
     });
   });
 }
@@ -665,15 +792,16 @@ function transition(fn) {
   state.busy = true;
   ui.fade.classList.add("on");
 
-  // Arranca la música apenas empieza el fundido a negro
   if (fn === setupReception || fn.name === "setupReception") {
     playMusic(soundReception);
+  } else {
+    playMusic(null);
   }
 
   setTimeout(() => {
     fn();
     requestAnimationFrame(() => ui.fade.classList.remove("on"));
-    
+
     setTimeout(() => {
       state.busy = false;
     }, 450);
@@ -695,11 +823,11 @@ function say(html) {
 }
 
 function showReceptionUI() {
-  const first = state.done.size === 0;
+  const first = doneCount() === 0;
   say(
     first
       ? `¡Hola, <b>${state.chosenDef.name}</b>! Bienvenido al Free Spirits Center. ¿Con qué terapia quieres empezar?`
-      : `¡Hola de nuevo, <b>${state.chosenDef.name}</b>! Llevas ${state.done.size} de ${THERAPIES.length}. ¿Qué terapia sigue?`,
+      : `¡Hola de nuevo, <b>${state.chosenDef.name}</b>! Llevas ${doneCount()}/${therapies().length}. ¿Qué terapia sigue?`,
   );
   buildMenu();
   ui.menu.classList.remove("hidden");
@@ -707,7 +835,7 @@ function showReceptionUI() {
 
 function buildMenu() {
   ui.list.innerHTML = "";
-  THERAPIES.forEach((t) => {
+  therapies().forEach((t) => {
     const li = document.createElement("li");
     const b = document.createElement("button");
     const done = state.done.has(t.id);
@@ -721,7 +849,7 @@ function buildMenu() {
     li.appendChild(b);
     ui.list.appendChild(li);
   });
-  ui.progress.textContent = `${state.done.size}/${THERAPIES.length}`;
+  ui.progress.textContent = `${doneCount()}/${therapies().length}`;
 }
 
 function pickTherapy(t, btn) {
@@ -741,9 +869,10 @@ function pickTherapy(t, btn) {
   }, 1100);
 }
 
-/* Sesión de terapia.
-  FASE 2: aquí irá la sala/minijuego de cada terapia. */
+/* Sesión de terapia: carga el minijuego de /therapies/<id>.js.
+   Si una terapia aún no tiene minijuego, usa una sesión breve de relleno. */
 function runTherapy(t) {
+  if (t.game && typeof t.game.start === "function") return startTherapyGame(t);
   ui.session.innerHTML =
     `<div class="s-icon">${t.icon}</div><h3>${t.name}</h3>` +
     `<p>Sesión en curso…</p><div class="bar"><span></span></div>`;
@@ -762,7 +891,102 @@ function runTherapy(t) {
   }, 2600);
 }
 
+function startTherapyGame(t) {
+  state.scene = "therapy";
+  ui.exit.classList.remove("hidden");
+  canvas.style.touchAction = "none";
+  const api = {
+    soundSkin,  
+    soundCryo,
+    canvas,
+    ctx,
+    W,
+    H,
+    ui,
+    character: state.chosenDef, // look de inicio elegido
+    therapyLook: look(CHARACTERS.find((c) => c.id === state.chosenDef.id), "therapy"),
+    finalLook: look(
+      CHARACTERS.find((c) => c.id === state.chosenDef.id),
+      "final",
+    ),
+    helpers: {
+      R,
+      disc,
+      ellipse,
+      rrect,
+      drawPixels,
+      drawText,
+      buildSprite,
+      rand,
+      seeded,
+      mix,
+      FONT,
+      SPRITES,
+      BASE_PAL,
+      OUTLINE,
+    },
+    toLogical,
+    makeOverlay,
+    tick: () => state.tick,
+    win: () => {
+      stopTherapyGame();
+      transition(() => completeTherapy(t));
+    },
+    exit: () => exitTherapy(),
+  };
+  activeGame = t.game.start(api);
+}
+
+// Cuadro de texto sobre el juego (instrucciones, "perdiste", etc.)
+function makeOverlay() {
+  const el = document.createElement("div");
+  el.className = "panel t-overlay hidden";
+  canvas.parentElement.appendChild(el);
+  return {
+    el,
+    show(html, onClick) {
+      el.innerHTML = html;
+      el.classList.remove("hidden");
+      el.onclick = onClick || null;
+      el.style.cursor = onClick ? "pointer" : "default";
+    },
+    hide() {
+      el.classList.add("hidden");
+      el.onclick = null;
+    },
+    remove() {
+      el.remove();
+    },
+  };
+}
+
+function stopTherapyGame() {
+  if (activeGame && activeGame.destroy) activeGame.destroy();
+  activeGame = null;
+  canvas.style.touchAction = "";
+  ui.exit.classList.add("hidden");
+}
+
+// Salir sin completar: vuelve a la recepción
+function exitTherapy() {
+  if (state.busy) return;
+  stopTherapyGame();
+  transition(() => {
+    state.scene = "reception";
+    state.phase = "menu";
+    player.x = 172;
+    player.mode = "idle";
+    player.alpha = 1;
+    player.y = 168;
+    say("No pasa nada, puedes volver cuando quieras. ¿Qué terapia sigue?");
+    buildMenu();
+    ui.menu.classList.remove("hidden");
+  });
+}
+ui.exit.addEventListener("click", exitTherapy);
+
 function completeTherapy(t) {
+  state.scene = "reception";
   state.done.add(t.id);
   saveProgress();
   state.phase = "arriving";
@@ -771,7 +995,7 @@ function completeTherapy(t) {
     player.dir = 1;
     player.hop = 20;
     receptionist.hop = 20;
-    if (state.done.size >= THERAPIES.length) {
+    if (doneCount() >= therapies().length) {
       say(
         `¡Increíble, <b>${state.chosenDef.name}</b>! Completaste todas las terapias… ¡vamos afuera a verte! ✨`,
       );
@@ -779,7 +1003,7 @@ function completeTherapy(t) {
     } else {
       state.phase = "menu";
       say(
-        `¡Muy bien! <b>${t.name}</b> lista. Llevas ${state.done.size} de ${THERAPIES.length}. ¿Qué terapia sigue?`,
+        `¡Muy bien! <b>${t.name}</b> lista. Llevas ${doneCount()} de ${therapies().length}. ¿Qué terapia sigue?`,
       );
       buildMenu();
       ui.menu.classList.remove("hidden");
@@ -873,25 +1097,12 @@ canvas.addEventListener("pointerdown", (e) => {
     state.mouse = p;
   }
 
-  if (state.phase === "choose") {
+ if (state.phase === "choose") {
     const w = walkerAt(p);
 
     if (w) {
-      if (isTouch) {
-        // 1er toque: muestra datos (enfoca). 2do toque al mismo personaje: elige.
-        if (state.focused === w) {
-          const targetWalker = state.focused;
-          clearFocus();
-          choose(targetWalker);
-        } else {
-          if (state.focused !== w) w.hop = 16;
-          state.focused = w;
-        }
-      } else {
-        // En computador, el hover ya muestra los datos; 1 clic elige
-        clearFocus();
-        choose(w);
-      }
+      clearFocus();
+      choose(w);
       return;
     }
 
@@ -962,13 +1173,21 @@ function updateAmbient() {
 
 function updateTooltip() {
   const h = state.focused || state.hovered;
-  if (!h || state.busy || state.scene !== "exterior" || state.phase !== "choose") {
+  if (
+    !h ||
+    state.busy ||
+    state.scene !== "exterior" ||
+    state.phase !== "choose"
+  ) {
     ui.tooltip.classList.add("hidden");
     ui.tooltip.dataset.id = "";
     return;
   }
 
-  const hint = state.focused === h ? "toca de nuevo para elegir" : "clic o toca para elegir";
+  const hint =
+    state.focused === h
+      ? "toca de nuevo para elegir"
+      : "clic o toca para elegir";
   const key = `${h.def.id}:${hint}`;
 
   if (ui.tooltip.dataset.key !== key) {
@@ -1002,7 +1221,11 @@ function update() {
       state.focused = null;
     }
 
-    if (state.hovered && state.hovered !== prevHover && state.hovered !== state.focused) {
+    if (
+      state.hovered &&
+      state.hovered !== prevHover &&
+      state.hovered !== state.focused
+    ) {
       state.hovered.hop = 16;
     }
 
@@ -1017,6 +1240,12 @@ function update() {
     walkers.forEach((w) => w.update());
     state.door += (state.doorTarget - state.door) * 0.08;
     updateTooltip();
+  } else if (state.scene === "therapy") {
+    state.focused = null;
+    state.hovered = null;
+    canvas.classList.remove("pointer");
+    updateTooltip();
+    if (activeGame) activeGame.update();
   } else {
     state.focused = null;
     state.hovered = null;
@@ -1550,7 +1779,9 @@ let last = performance.now(),
 function draw() {
   ctx.imageSmoothingEnabled = false;
   if (state.scene === "exterior") drawExterior();
-  else drawReception();
+  else if (state.scene === "therapy") {
+    if (activeGame) activeGame.draw();
+  } else drawReception();
 }
 
 function loop(now) {
@@ -1568,7 +1799,8 @@ setupExterior();
 requestAnimationFrame(loop);
 
 function isRotatedPortrait() {
-  return window.matchMedia("(orientation: portrait) and (max-width: 900px)").matches;
+  return window.matchMedia("(orientation: portrait) and (max-width: 900px)")
+    .matches;
 }
 
 function toLogical(e) {

@@ -1,48 +1,70 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Centro Wellness · Minijuego</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main id="wrap">
-    <canvas id="game" aria-label="Centro Wellness"></canvas>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Centro Wellness · Minijuego</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main id="wrap">
+      <canvas id="game" aria-label="Centro Wellness"></canvas>
 
-    <!-- Etiqueta que aparece al pasar el cursor sobre un personaje -->
-    <div id="tooltip" class="hidden"></div>
+      <!-- Etiqueta que aparece al pasar el cursor sobre un personaje -->
+      <div id="tooltip" class="hidden"></div>
 
-    <!-- Mensajes / instrucciones -->
-    <div id="msg" class="hidden"></div>
+      <!-- Mensajes / instrucciones -->
+      <div id="msg" class="hidden"></div>
 
-    <!-- Diálogo de la recepcionista -->
-    <div id="dialog" class="panel hidden"></div>
+      <!-- Diálogo de la recepcionista -->
+      <div id="dialog" class="panel hidden"></div>
 
-    <!-- Menú de terapias -->
-    <section id="menu" class="panel hidden">
-      <h2>Menú de terapias <span id="progress">0/6</span></h2>
-      <ul id="therapy-list"></ul>
-      <button id="btn-back" class="btn-secondary">← Salir del centro</button>
-    </section>
+      <!-- Menú de terapias -->
+      <section id="menu" class="panel hidden">
+        <h2>Menú de terapias <span id="progress">0/6</span></h2>
+        <ul id="therapy-list"></ul>
+        <button id="btn-back" class="btn-secondary">← Salir del centro</button>
+      </section>
 
-    <div id="fade"></div>
+      <div id="fade"></div>
 
-    <!-- Sesión de terapia (en la fase 2 será una sala jugable) -->
-    <div id="session" class="panel hidden"></div>
+      <!-- Silenciar / activar música -->
+      <button
+        id="btn-mute"
+        class="btn-mute"
+        type="button"
+        aria-label="Silenciar música"
+        title="Silenciar música"
+      >
+        <canvas id="mute-icon" width="12" height="10"></canvas>
+      </button>
 
-    <!-- Pantalla de victoria -->
-    <section id="win" class="panel hidden">
-      <h2>¡Rehabilitados!</h2>
-      <p>Ca7riel y Paco Amoroso completaron todas las terapias.</p>
-      <p class="big">¡Ganaste el juego! 🏆</p>
-      <button id="btn-again">Jugar de nuevo</button>
-    </section>
-  </main>
+      <!-- Salir de una terapia sin completarla -->
+      <button id="btn-exit" class="btn-exit hidden">← Salir</button>
 
-  <script src="game.js"></script>
-</body>
+      <!-- Sesión de terapia (en la fase 2 será una sala jugable) -->
+      <div id="session" class="panel hidden"></div>
+
+      <!-- Pantalla de victoria -->
+      <section id="win" class="panel hidden">
+        <h2>¡Rehabilitados!</h2>
+        <p>Ca7riel y Paco Amoroso completaron todas las terapias.</p>
+        <p class="big">¡Ganaste el juego! 🏆</p>
+        <button id="btn-again">Jugar de nuevo</button>
+      </section>
+    </main>
+
+    <!-- Motor del juego -->
+    <script src="game.js"></script>
+
+    <!-- Terapias: una por archivo. Para agregar otra, crea therapies/mi-terapia.js y súmala aquí -->
+    <script src="therapies/cryo.js"></script>
+    <script src="therapies/skin.js"></script>
+  </body>
 </html>
