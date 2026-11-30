@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   TERAPIA 2 — SKIN CHANGE ARTETERAPIA
+   TERAPIA 2 — SKIN CHANGE ARTOTHERAPY
    El personaje va vestido de blanco y con el rostro rojo.
    Debe pintar un cuadro COMPLETO de rojo en 8 segundos.
    Si no alcanza, vuelve a empezar. Si gana, su rostro queda
@@ -35,7 +35,7 @@
   THERAPY_GAMES.skin = {
     meta: {
       id: 'skin', order: 2, icon: '🎨',
-      name: 'Skin Change Arteterapia', time: '8 seg',
+      name: 'Skin Change Artotherapy', time: '8 seg',
       desc: 'Pinta el cuadro de rojo en 8 segundos',
     },
 
@@ -103,7 +103,7 @@
       }
 
       ov.show(
-        '<div class="s-icon">🎨</div><h3>Arteterapia</h3>' +
+        '<div class="s-icon">🎨</div><h3>Artotherapy</h3>' +
         '<p> Libera tu espíritupintando el cuadro <b>completamente de rojo</b>.</p>' +
         '<p>Mantén presionado y arrastra el pincel. Tienes <b>' + CFG.seconds + ' segundos.</b></p>' +
         '<p class="hint"> Tocapara empezar</p>', begin);
