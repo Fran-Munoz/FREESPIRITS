@@ -758,7 +758,7 @@ function choose(w) {
     if (o !== w) o.hop = 20;
   });
   ui.msg.classList.add("top");
-  setMsg(`${w.def.name} baja al centro…`);
+  setMsg(`${w.def.name} quiere ser un free spirit...`);
   const landX = w.x + (DOOR_X - w.x) * 0.45;
   w.jumpTo(landX, GROUND_Y, () => {
     w.goTo(DOOR_X, 0.6, () => {
@@ -852,7 +852,7 @@ function buildMenu() {
     b.innerHTML =
       `<span class="t-icon">${t.icon}</span>` +
       `<span class="t-info"><span class="t-name">${t.name}</span><span class="t-desc">${t.desc}</span></span>` +
-      `<span class="t-time">${done ? "✓ Hecha" : t.time}</span>`;
+      `<span class="t-level">${done ? "✓ Hecha" : t.level}</span>`;
     b.addEventListener("click", () => pickTherapy(t, b));
     li.appendChild(b);
     ui.list.appendChild(li);
@@ -1008,9 +1008,10 @@ function completeTherapy(t) {
     receptionist.hop = 20;
     if (doneCount() >= therapies().length) {
       say(
-        `¡Increíble, <b>${state.chosenDef.name}</b>! Completaste todas las terapias… ¡vamos afuera a verte! ✨`,
+        `¡Increíble, <b>${state.chosenDef.name}</b>! Completaste todas las terapias…¡Acompañame afuera! ✨`,
       );
       setTimeout(() => transition(setupWin), 2200);
+      
     } else {
       state.phase = "menu";
       say(
@@ -1024,6 +1025,8 @@ function completeTherapy(t) {
 
 /* Final: ambos aparecen rehabilitados */
 function setupWin() {
+  state.done = new Set();
+  saveProgress();
   state.scene = "exterior";
   state.phase = "win";
   state.door = 1;
@@ -1042,6 +1045,10 @@ function setupWin() {
   });
   confetti = [];
   ui.win.classList.remove("hidden");
+
+  setTimeout(() => {
+    if (state.phase === "win" && !state.busy) resetGame();
+  }, 10000);
 }
 
 function resetGame() {

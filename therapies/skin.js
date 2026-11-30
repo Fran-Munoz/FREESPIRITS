@@ -34,8 +34,8 @@
 
   THERAPY_GAMES.skin = {
     meta: {
-      id: 'skin', order: 2, icon: '🎨',
-      name: 'Skin Change Artotherapy', time: '8 seg',
+      id: 'skin', order: 1, icon: '🎨',
+      name: 'Skin Change Artotherapy', level: 'easy',
       desc: 'Pinta el cuadro de rojo en 8 segundos',
     },
 
@@ -170,7 +170,7 @@
           S.flash = Math.max(0, S.flash - 0.025);
           if (S.ct === 150) {
             ov.el.style.top = '14%';
-            ov.show('<h3>¡Piel renovada!</h3><p>' + api.character.name + ' se ve rejuvenecido ✨</p>');
+            ov.show('<h3>¡Cambio de piel!</h3><p>' + api.character.name + 'quedó como nuevo✨</p>');
           }
           if (S.ct === 290) api.win();
         }

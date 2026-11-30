@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   TERAPIA 1 — CRYO CEREBRAL REBIRTH
+   TERAPIA 2 — CRYO CEREBRAL REBIRTH
    Carrera de bebés: el personaje gatea con mameluco celeste,
    atrapa cosas de bebé, esquiva cosas de adulto (3 vidas).
    Al llenar la barra entra a la cámara de criogenia y sale
@@ -13,11 +13,11 @@
   const CFG = {
     lives: 3, // vidas
     itemsToWin: 10, // cosas de bebé para llenar la barra
-    speedStart: 2.7, // velocidad inicial (px por paso)
-    speedMax: 6, // velocidad cuando la barra está casi llena
-    spawnMin: 48, // pasos mínimos entre objetos
-    spawnMax: 80, // pasos máximos entre objetos
-    adultChance: 0.6, // probabilidad de que salga algo de adulto
+    speedStart: 3, // velocidad inicial (px por paso)
+    speedMax: 8, // velocidad cuando la barra está casi llena
+    spawnMin: 10, // pasos mínimos entre objetos
+    spawnMax: 40, // pasos máximos entre objetos
+    adultChance: 2, // probabilidad de que salga algo de adulto
   };
 
   /* ---------- OBJETOS (dibujos pixel) ---------- */
@@ -193,10 +193,10 @@
   THERAPY_GAMES.cryo = {
     meta: {
       id: "cryo",
-      order: 1,
+      order: 2,
       icon: "🧊",
       name: "Cryo Cerebral Rebirth",
-      time: "20 seg",
+      level: "medium",
       desc: "Gateando hacia la cámara criogénica",
     },
 

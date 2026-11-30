@@ -3,7 +3,7 @@
    TERAPIA 3 — PAIN ENDURENCE MENTHORING
    El personaje elegido (ropa negra, pelo del look "therapy")
    se abofetea con el personaje NO elegido (ropa blanca).
-   Gana quien dé más bofetadas en 10 segundos.
+   Gana quien dé más bofetadas en 20 segundos.
 
    Controles:  → flecha derecha = dar bofetada
                ← flecha izquierda = esquivar
@@ -19,19 +19,19 @@
 
   /* ---------- AJUSTES (cámbialos libremente) ---------- */
   const CFG = {
-    seconds: 10,        // duración del combate
+    seconds: 20,        // duración del combate
     // --- tú ---
     windup: 7,          // pasos entre apretar → y que la mano llegue
     swingDur: 20,       // lo que dura el golpe completo (recuperación incluida)
-    dodge: 18,          // pasos que dura la esquiva (eres intocable)
+    dodge: 15,          // pasos que dura la esquiva (eres intocable)
     dodgeCd: 16,        // espera antes de poder esquivar otra vez
-    missPenalty: 12,    // pasos extra de recuperación si tu bofetada es esquivada
+    missPenalty: 15,    // pasos extra de recuperación si tu bofetada es esquivada
     // --- rival (controlado por el juego) ---
-    aiWindup: 18,       // pasos que tarda en pegar (más alto = más fácil esquivar)
+    aiWindup: 11,       // pasos que tarda en pegar (más alto = más fácil esquivar)
     aiSwingDur: 26,
-    aiGapMin: 25,       // pausa mínima entre sus ataques
-    aiGapMax: 55,       // pausa máxima entre sus ataques
-    aiDodge: 0.35,      // probabilidad de que esquive tu bofetada (0 a 1)
+    aiGapMin: 8,       // pausa mínima entre sus ataques
+    aiGapMax: 33,       // pausa máxima entre sus ataques
+    aiDodge: 0.8,      // probabilidad de que esquive tu bofetada (0 a 1)
     // --- ropa del jugador elegido ---
     blackSuit: { W: '#1d1d24', w: '#0e0e13', B: '#5d5d6b' },
   };
@@ -55,8 +55,8 @@
   THERAPY_GAMES.pain = {
     meta: {
       id: 'pain', order: 3, icon: '✋',
-      name: 'Pain endurence menthoring', time: '10 seg',
-      desc: 'Abofetéate con tu rival: gana quien dé más',
+      name: 'Pain endurence menthoring', level: 'hard',
+      desc: 'Abofetéate con tu rival',
     },
 
     start(api) {
@@ -68,6 +68,87 @@
       const rivalLook = api.rivalLook;     // el que NO se eligió
       const myName = api.character.name;
       const rivalName = rivalLook.name;
+
+      /* ---- sonidos de bofetadas (dar vs recibir) ---- */
+      const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+      let actx = null;
+      function getAudio() {
+        if (!AudioCtx) return null;
+        if (!actx || actx.state === 'closed') actx = new AudioCtx();
+        if (actx.state === 'suspended') actx.resume().catch(() => {});
+        return actx;
+      }
+   function playGiveSlap() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.11);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+      function playTakeSlap() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(250, now);
+        osc.frequency.exponentialRampToValueAtTime(85, now + 0.17);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.26, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+      function playMyDodge() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+        osc.frequency.exponentialRampToValueAtTime(240, now + 0.11);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playRivalDodge() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(380, now + 0.045);
+        osc.frequency.exponentialRampToValueAtTime(175, now + 0.11);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
 
       /* ---- sprites: el elegido de negro, el rival de blanco ---- */
       const mkSprite = (lk, suit, flip) => buildSprite(
@@ -160,6 +241,7 @@
       }
 
       function begin() {
+        getAudio();
         resetFighter(P); resetFighter(Rv);
         Rv.nextAtk = 50;
         Object.assign(S, { phase: 'count', ct: 0, timer: CFG.seconds * 60, shake: 0, parts: [], words: [], endT: 0, result: '' });
@@ -169,9 +251,12 @@
 
       ov.show(
         '<div class="s-icon">✋</div><h3>Pain endurence menthoring</h3>' +
-        '<p>Abofetéate con <b>' + rivalName + '</b> durante <b>' + CFG.seconds + ' segundos</b>. Gana quien dé más bofetadas.</p>' +
-        '<p><b>→ derecha</b>: dar bofetada &nbsp;·&nbsp; <b>← izquierda</b>: esquivar</p>' +
-        '<p class="hint">En celular: toca la mitad derecha para pegar y la izquierda para esquivar. Haz clic para empezar</p>', begin);
+        '<p>Abofetéate con <b>' + rivalName + '</b> durante <b>' + CFG.seconds + ' segundos</b></p>' +
+        '<p>Gana quien dé más bofetadas.</p>' +
+        '<p><b>→ derecha</b>: dar bofetada</p>' +
+        '<p><b>← izquierda</b>: esquivar</p>' +
+        '<p class="hint">En celular: toca la mitad derecha para pegar y la izquierda para esquivar.</p>' +
+        '<p>Haz clic para empezar</p>', begin);
 
       // música de la terapia (si agregas sounds/pain.wav y game.js la entrega)
       const music = api.soundPain || null;
@@ -197,9 +282,11 @@
       }
 
       // Se resuelve cuando la mano llega a la cara
-      function resolve(a, b) {
+     function resolve(a, b) {
         const hx = b.x - a.dir * 17, hy = FY - 57;
         if (b.state === 'dodge') {
+          if (b.who === 'me') playMyDodge();
+          else playRivalDodge();
           a.hitNow = false;
           a.swingDur += CFG.missPenalty;      // la que falla se recupera más lento
           b.dodges++;
@@ -207,6 +294,8 @@
           sparks(hx, hy, ['#ffffff', '#bfe6ff'], 6);
         } else {
           a.hitNow = true; a.slaps++; b.got++; b.flinch = 16;
+          if (a.who === 'me') playGiveSlap();
+          else playTakeSlap();
           S.shake = 6; flash = 0.35;
           pop(b.x, FY - 100, HIT_WORDS[Math.floor(rand(0, HIT_WORDS.length))], '#ffd34d');
           sparks(hx, hy, ['#ffd34d', '#ffffff', '#ff7a7a'], 14);
@@ -268,11 +357,13 @@
           return;
         }
         if (e.repeat) return;
+        getAudio();
         if (right) playerSlap();
         if (left) playerDodge();
       };
       const onDown = e => {
         if (S.phase !== 'fight') return;
+        getAudio();
         const p = api.toLogical(e);
         if (p.x >= W / 2) playerSlap(); else playerDodge();
       };
@@ -436,6 +527,7 @@
           if (S.phase === 'count') drawCount();
         },
         destroy() {
+          if (actx) { actx.close().catch(() => {}); actx = null; }
           window.removeEventListener('keydown', onKey);
           canvas.removeEventListener('pointerdown', onDown);
           ov.remove();
