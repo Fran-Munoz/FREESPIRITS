@@ -1567,6 +1567,24 @@ function loop(now) {
 setupExterior();
 requestAnimationFrame(loop);
 
+function isRotatedPortrait() {
+  return window.matchMedia("(orientation: portrait) and (max-width: 900px)").matches;
+}
+
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  if (isRotatedPortrait()) {
+    return {
+      x: ((e.clientY - r.top) * W) / r.height,
+      y: ((r.right - e.clientX) * H) / r.width,
+    };
+  }
+  return {
+    x: ((e.clientX - r.left) * W) / r.width,
+    y: ((e.clientY - r.top) * H) / r.height,
+  };
+}
+
 document.addEventListener(
   "click",
   function iniciarAudio() {
