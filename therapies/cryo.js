@@ -221,6 +221,52 @@
       const LANES = [122, 148, 174]; // línea de pies de cada carril
       const BX = 56; // posición horizontal del bebé
 
+      /* ---- sonidos al agarrar objetos ---- */
+      const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+      let actx = null;
+      function getAudio() {
+        if (!AudioCtx) return null;
+        if (!actx) actx = new AudioCtx();
+        if (actx.state === "suspended") actx.resume().catch(() => {});
+        return actx;
+      }
+      function playBabySparkle() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [920, 1380].forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "sine";
+          const t0 = now + idx * 0.05;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.15);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.16);
+        });
+      }
+   function playAdultError() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.linearRampToValueAtTime(190, now + 0.16);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
       /* ---- sprites ---- */
       const hair = api.therapyLook.pal.H;
       const babyPal = {
@@ -304,6 +350,7 @@
       };
 
       function begin() {
+        getAudio();
         Object.assign(S, {
           phase: "run",
           lane: 1,
@@ -353,7 +400,10 @@
         if (down) S.lane = Math.min(2, S.lane + 1);
       };
       const onDown = (e) => {
-        if (S.phase === "run") S.lane = laneAt(api.toLogical(e));
+        if (S.phase === "run") {
+          getAudio();
+          S.lane = laneAt(api.toLogical(e));
+        }
       };
       const onMove = (e) => {
         if (S.phase === "run" && e.buttons) S.lane = laneAt(api.toLogical(e));
@@ -436,6 +486,7 @@
             it.hit = true;
             if (it.adult) {
               if (S.invuln <= 0) {
+                playAdultError();
                 S.lives--;
                 S.invuln = 90;
                 S.shake = 14;
@@ -446,6 +497,7 @@
                 }
               }
             } else {
+              playBabySparkle();
               S.bar++;
               burst(
                 it.x + iw / 2,
@@ -593,9 +645,9 @@
             R(x + 38, y + 8, 5, 1, "#ffffff");
           }
         }
-        R(0, 90, W, 8, "#effae2");
+        R(0, 90, W, 8, "#fae2ec");
         R(0, 90, W, 1, "#ffffff");
-        R(0, 97, W, 3, "#d0eccb");
+        R(0, 97, W, 3, "#eccbd9");
 
         const base = Math.floor(S.scroll / 26);
         const off2 = S.scroll % 26;
@@ -936,6 +988,10 @@
           if (cryoMusic) {
             cryoMusic.pause();
             cryoMusic.currentTime = 0;
+          }
+          if (actx) {
+            actx.close().catch(() => {});
+            actx = null;
           }
           window.removeEventListener("keydown", onKey);
           canvas.removeEventListener("pointerdown", onDown);
