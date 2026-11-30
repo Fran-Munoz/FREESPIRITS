@@ -28,6 +28,11 @@ soundSkin.preload = "auto";
 soundSkin.volume = 0.5;
 soundSkin.loop = true;
 
+const soundPain = new Audio("sounds/pain.wav");
+soundPain.preload = "auto";
+soundPain.volume = 0.5;
+soundPain.loop = true;
+
 function playMusic(music) {
   // Si la canción pedida ya está sonando, no hace nada (evita el reinicio)
   if (music && !music.paused) return;
@@ -36,6 +41,7 @@ function playMusic(music) {
   soundReception.pause();
   soundCryo.pause();
   soundSkin.pause();
+  soundPain.pause();
 
   if (!music || isMuted) return;
 
@@ -419,7 +425,7 @@ function setMuted(muted) {
   }
   drawMuteIcon();
 
-  [soundInicio, soundReception, soundCryo, soundSkin].forEach((s) => {
+  [soundInicio, soundReception, soundCryo, soundSkin, soundPain].forEach((s) => {
     if (!s) return;
     s.muted = isMuted;
     if (isMuted) s.pause();
@@ -433,6 +439,8 @@ function setMuted(muted) {
     } else if (state.scene === "therapy") {
       if (state.therapy === "skin" && typeof soundSkin !== "undefined") {
         soundSkin.play().catch(() => {});
+      } else if (state.therapy === "pain") {
+        soundPain.play().catch(() => {});
       } else if (typeof soundCryo !== "undefined") {
         soundCryo.play().catch(() => {});
       }
@@ -896,8 +904,9 @@ function startTherapyGame(t) {
   ui.exit.classList.remove("hidden");
   canvas.style.touchAction = "none";
   const api = {
-    soundSkin,  
+    soundSkin,
     soundCryo,
+    soundPain,
     canvas,
     ctx,
     W,
@@ -905,6 +914,8 @@ function startTherapyGame(t) {
     ui,
     character: state.chosenDef, // look de inicio elegido
     therapyLook: look(CHARACTERS.find((c) => c.id === state.chosenDef.id), "therapy"),
+    // el personaje que NO se eligió (rival de la terapia 3)
+    rivalLook: look(CHARACTERS.find((c) => c.id !== state.chosenDef.id), "therapy"),
     finalLook: look(
       CHARACTERS.find((c) => c.id === state.chosenDef.id),
       "final",
