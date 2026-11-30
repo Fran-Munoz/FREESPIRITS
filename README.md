@@ -1,9 +1,9 @@
-# Centro Wellness · Minijuego pixel art
+# Free Spirtis Center - THE GAME
 
 Minijuego hecho con HTML, CSS y JavaScript puro (sin librerías ni instalación).
 
 ## Fase 1
-- Exterior del centro de terapias con dos personajes caminando sobre la terraza.
+- Exterior del centro de terapias con Ca7riel y Paco caminando sobre la terraza.
 - Pasa el cursor sobre un personaje para ver su nombre y haz clic para elegirlo.
 - El personaje elegido baja hasta la puerta; haz clic en el edificio para entrar.
 - En la recepción aparece el menú de terapias.

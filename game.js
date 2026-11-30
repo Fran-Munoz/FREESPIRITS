@@ -8,25 +8,29 @@
 const W = 320,
   H = 180;
 
-//sonidos
 // SONIDOS
 const soundInicio = new Audio("sounds/inicio.wav");
 soundInicio.volume = 0.5;
 soundInicio.loop = true;
 
 const soundReception = new Audio("sounds/reception.wav");
-soundReception.volume = 0.3;
+soundReception.volume = 0.5;
 soundReception.loop = true;
 
 function playMusic(music) {
   soundInicio.pause();
   soundReception.pause();
 
-  if (music) {
-    music.currentTime = 0;
-    music.play().catch((error) => {
-      console.log("No se pudo reproducir la música:", error);
-    });
+  if (!music) return;
+
+  music.currentTime = 0;
+
+  const promise = music.play();
+
+  if (promise !== undefined) {
+    promise
+      .then(() => console.log("Música reproduciéndose:", music.src))
+      .catch(error => console.error("Error al reproducir música:", error));
   }
 }
 
@@ -661,27 +665,23 @@ function transition(fn) {
   state.busy = true;
   ui.fade.classList.add("on");
 
-  requestAnimationFrame(() => {
+  // Iniciar música al comenzar el fundido a negro
+  if (fn === setupReception) {
     requestAnimationFrame(() => {
-
-      if (fn === setupReception) {
-        playMusic(soundReception);
-      }
-
-      setTimeout(() => {
-        fn();
-
-        ui.fade.classList.remove("on");
-
-        setTimeout(() => {
-          state.busy = false;
-        }, 450);
-      }, 450);
-
+      playMusic(soundReception);
     });
-  });
-}
+  }
 
+  setTimeout(() => {
+    fn();
+
+    requestAnimationFrame(() => ui.fade.classList.remove("on"));
+
+    setTimeout(() => {
+      state.busy = false;
+    }, 450);
+  }, 450);
+}
 /* ---------------- Interfaz HTML ---------------- */
 function setMsg(text) {
   ui.msg.textContent = text;
@@ -1498,3 +1498,9 @@ function loop(now) {
 
 setupExterior();
 requestAnimationFrame(loop);
+
+document.addEventListener("click", function iniciarAudio() {
+  if (state.scene === "exterior") {
+    playMusic(soundInicio);
+  }
+}, { once: true });
