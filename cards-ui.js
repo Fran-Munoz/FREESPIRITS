@@ -70,6 +70,27 @@
   // acepta "@usuario", "instagram.com/usuario" o "usuario"
   const handle = (s) => String(s || "").trim().replace(/^https?:\/\//i, "").replace(/^(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").replace(/^@+/, "").toLowerCase().replace(/[^a-z0-9._]/g, "").slice(0, 16);
 
+  /* ---------- guardar la carta en el celular ----------
+     iPhone: abre la hoja de compartir (ahí aparece "Guardar imagen" → Fotos).
+     Android: descarga normal; la imagen aparece en la galería / Google Fotos.
+     Si el iPhone no deja compartir, muestra la imagen para mantenerla presionada. */
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  async function savePhoto(card, side, msg) {
+    if (!isIOS) { FSCards.download(card, { side }); msg.textContent = "Guardada en tus descargas / galería"; return; }
+    const blob = await FSCards.toBlob(card, { side });
+    const file = new File([blob], "free-spirits-" + card.serial.toLowerCase() + "-" + side + ".png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); msg.textContent = "Elige «Guardar imagen» para que quede en Fotos"; return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:70;background:rgba(20,20,22,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;color:#f4f4f4;font:700 12px Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center";
+    ov.innerHTML = '<img src="' + url + '" style="max-height:72vh;max-width:90vw;image-rendering:pixelated;-webkit-touch-callout:default"><div>Mantén presionada la imagen<br>y elige «Guardar en Fotos»</div><button class="fs-btn" type="button">Cerrar</button>';
+    ov.querySelector("button").onclick = () => { ov.remove(); URL.revokeObjectURL(url); };
+    document.body.appendChild(ov);
+  }
+
   function showForm() {
     const p = load();
     modal.innerHTML = `<div class="box">
@@ -103,6 +124,7 @@
   function deal(name, username) {
     const card = FSCards.roll({ username, name, pity: FSCards.pity() });
     FSCards.save(card);
+    if (window.fsTrack) fsTrack("carta-" + card.rarity);
     modal.innerHTML = `<div class="box">
       <div class="fs-head">Certificado de espíritu libre</div>
       <div class="pad">
@@ -119,8 +141,8 @@
     </div>`;
     view = FSCards.mount(modal.querySelector(".slot"), card, { scale: 3 });
     const m = modal.querySelector("#fs-m");
-    modal.querySelector("#fs-dl").onclick = () => { FSCards.download(card, { side: view.side }); m.textContent = "Listo, revisa tus descargas"; };
-    modal.querySelector("#fs-sh").onclick = async () => { m.textContent = (await FSCards.share(card, { side: view.side })) || ""; };
+    modal.querySelector("#fs-dl").onclick = () => { savePhoto(card, view.side, m); if (window.fsTrack) fsTrack("carta-descargo"); };
+    modal.querySelector("#fs-sh").onclick = async () => { if (window.fsTrack) fsTrack("carta-compartio"); m.textContent = (await FSCards.share(card, { side: view.side })) || ""; };
     modal.querySelector("#fs-ag").onclick = () => close(true);
   }
 
