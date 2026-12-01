@@ -1046,9 +1046,8 @@ function setupWin() {
   confetti = [];
   ui.win.classList.remove("hidden");
 
-  setTimeout(() => {
-    if (state.phase === "win" && !state.busy) resetGame();
-  }, 10000);
+  // Sin reinicio automático: el juego vuelve a empezar con "Jugar de nuevo"
+  // (así hay tiempo de sacar la carta).
 }
 
 function resetGame() {
