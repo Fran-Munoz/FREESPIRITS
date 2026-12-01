@@ -2585,7 +2585,7 @@
     box(ML + SW, by, W - SW, bh);
     stamp(g, ML + SW / 2, by + 33);
     [
-      "1. SÉ LIBRE.",
+      "1. SE LIBRE.",
       "",
       "2. COMPARTE",
       "",
