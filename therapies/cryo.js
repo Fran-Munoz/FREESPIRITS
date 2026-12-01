@@ -15,9 +15,9 @@
     itemsToWin: 10, // cosas de bebé para llenar la barra
     speedStart: 3, // velocidad inicial (px por paso)
     speedMax: 7, // velocidad cuando la barra está casi llena
-    spawnMin: 20, // pasos mínimos entre objetos
-    spawnMax: 40, // pasos máximos entre objetos
-    adultChance: 1.3, // probabilidad de que salga algo de adulto
+    spawnMin: 30, // pasos mínimos entre objetos
+    spawnMax: 55, // pasos máximos entre objetos
+    adultChance: 1, // probabilidad de que salga algo de adulto
   };
 
   /* ---------- OBJETOS (dibujos pixel) ---------- */
