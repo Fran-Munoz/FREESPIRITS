@@ -2869,6 +2869,9 @@
     drawText(g, "@" + clean(card.username, 16), W / 2, 298, "#c8372d", {
       align: "center",
     });
+    drawText(g, "CREADO POR @PANCHAGATOFLOREADO", W / 2, 311, "#5f7a69", {
+      align: "center",
+    });
     return c;
   }
 
