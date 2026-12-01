@@ -105,7 +105,7 @@ const CHARACTERS = [
     start: {
       sprite: "ca7riel",
       pal: {
-        C: "#afe3ec",
+        C: "#c3f6ff",
         c: "#77c6f0",
         H: "#4a3020",
         G: "#ffffff",
