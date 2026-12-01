@@ -249,7 +249,7 @@
           osc.stop(t0 + 0.16);
         });
       }
-   function playAdultError() {
+      function playAdultError() {
         const ac = getAudio();
         if (!ac) return;
         const now = ac.currentTime;
@@ -645,9 +645,9 @@
             R(x + 38, y + 8, 5, 1, "#ffffff");
           }
         }
-        R(0, 90, W, 8, "#fae2ec");
-        R(0, 90, W, 1, "#ffffff");
-        R(0, 97, W, 3, "#eccbd9");
+        R(0, 90, W, 8, "#9cc98d");
+        R(0, 90, W, 1, "#b8e0aa");
+        R(0, 97, W, 3, "#7aa86b");
 
         const base = Math.floor(S.scroll / 26);
         const off2 = S.scroll % 26;

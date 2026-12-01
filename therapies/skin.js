@@ -44,6 +44,53 @@
       const { R, disc, ellipse, rrect, drawPixels, drawText, buildSprite, rand, seeded, mix, SPRITES, BASE_PAL } = api.helpers;
       const ov = api.makeOverlay();
 
+      /* ---- sonido suave al pasar el pincel ---- */
+      const AudioCtx = window.AudioContext || window.webkitAudioContext || null;
+      let actx = null;
+      let lastBrushSound = 0;
+      function getAudio() {
+        if (!AudioCtx) return null;
+        if (!actx) actx = new AudioCtx();
+        if (actx.state === 'suspended') {
+          try { actx.resume(); } catch (_) {}
+        }
+        return actx;
+      }
+      function playBrushStroke() {
+        const ac = getAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        if (now - lastBrushSound < 0.085) return;
+        lastBrushSound = now;
+
+        const dur = 0.075;
+        const len = Math.max(1, Math.floor(ac.sampleRate * dur));
+        const buf = ac.createBuffer(1, len, ac.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        }
+
+        const noise = ac.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1150 + Math.random() * 350, now);
+        filter.Q.setValueAtTime(1.6, now);
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        noise.start(now);
+        noise.stop(now + dur + 0.01);
+      }
+
       /* ---- personaje: túnica blanca + rostro rojo / rostro limpio ---- */
       const look = api.therapyLook;
       const rows = SPRITES[look.sprite].concat(['..F....F..']);
@@ -97,6 +144,7 @@
       };
 
       function begin() {
+        getAudio();
         clearPaint();
         Object.assign(S, { phase: 'paint', timer: CFG.seconds * 60, started: false, down: false, last: null, ct: 0, flash: 0 });
         ov.hide();
@@ -116,6 +164,7 @@
 
       /* ---- entrada ---- */
       const onDown = e => {
+        getAudio();
         const p = api.toLogical(e);
         S.mx = p.x; S.my = p.y;
         if (S.phase !== 'paint') return;
@@ -141,7 +190,10 @@
       function paintTo(a, b) {
         const before = covered;
         stroke(a, b);
-        if (covered > before) S.started = true;   // el reloj parte con la primera pincelada
+        if (covered > before) {
+          S.started = true;   // el reloj parte con la primera pincelada
+          playBrushStroke();
+        }
       }
 
       /* ---- lógica ---- */
@@ -277,7 +329,6 @@
         ellipse(283, 100, 7, 2, '#cd1326');
         ellipse(283, 99, 5, 1, 'rgb(249, 80, 80)');
         R(296, 104, 8, 8, '#d8d0bf'); R(297, 102, 6, 3, '#4f8a55');
-        drawText('ROJO', 273, 124, '#6b4630');
         // paleta
         ellipse(286, 135, 10, 4, '#d9b88c');
         disc(281, 135, 2, '#cd1326'); disc(287, 134, 2, '#f2c53d'); disc(292, 136, 2, '#3c6fd1');
