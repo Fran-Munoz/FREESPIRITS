@@ -1491,7 +1491,7 @@
   SC.push({
     id: "skin",
     title: "SKIN CHANGE ARTOTHERAPY",
-    sub: "TERAPIA 1 · SALA DE ARTE",
+    sub: "NADIE INVENTA NADA NUEVO",
     who: ["ca", "paco"],
     accent: "#c8372d",
     bg(g) {
@@ -1559,7 +1559,7 @@
   SC.push({
     id: "cryo",
     title: "GOO GOO GA GA",
-    sub: "TERAPIA 2 · SALA NURSERY",
+    sub: "VOLVER A NACER, PARA NUNCA MORIR",
     who: ["ca", "paco"],
     accent: "#8fbfe0",
     bg(g) {
@@ -2037,7 +2037,7 @@
   SC.push({
     id: "luzroja",
     title: "LO QUIERO YA !",
-    sub: "TERAPIA DE LUZ · SALA ROJA",
+    sub: "TERAPIA DE LUZ ROJA",
     who: ["paco", "ca"],
     accent: "#ff5a50",
     tint: "#ff6655",
