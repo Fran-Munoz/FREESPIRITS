@@ -2547,7 +2547,14 @@
     const rows = [
       ["USUARIO", "@" + clean(card.username, 19)],
       ["NOMBRE", clean(card.name, 21)],
-      ["FICHA", card.serial + " · " + RARITIES[rar].label],
+      [
+        "TIPO",
+        rar === "normal"
+          ? "NORMAL"
+          : RARITIES[rar].label +
+            " · " +
+            { shiny: "ESPECIAL", holo: "RARO", animated: "SÚPER RARO" }[rar],
+      ],
       ["ESTADO", "ESPÍRITU LIBRE"],
     ];
     const LW = 31,
@@ -2575,7 +2582,9 @@
       "1. SÉ LIBRE.",
       "",
       "2. COMPARTE",
+      "",
       "3. COLECCIONA",
+      "",
     ].forEach((ln, k) => T(g, ln, ML + SW + 4, by + 5 + k * 7, K));
     // pie: página + código
     const fy = by + bh + 6;
