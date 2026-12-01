@@ -325,17 +325,15 @@ const SPRITES = {
   ],
   // terapias · Paco: rubio hacia atrás, orejas a la vista, colita larga en la nuca
   therapyPaco: [
-    "...HHHH...",
     "..HLLLHH..",
     ".HHSSSSHH.",
     ".HSSSSSSH.",
-    ".pSESSESp.",
+    ".SSESSESS.",
     "..pSSSSp..",
     "..SSSSSS..",
     "..HWWWWH..",
     ".WWWWWWWW.",
     ".SWBBBBWS.",
-    "..WWWWWW..",
     "..WWWWWW..",
     "..WWWWWW..",
     "..wwwwww..",

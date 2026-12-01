@@ -21,61 +21,75 @@
   <h1>Demo de personajes</h1>
   <p class="sub">Lee los dibujos directo de game.js: si cambias un sprite o color allá, aquí se ve al recargar.</p>
   <div class="ctl">
-    Tamaño: <input id="zoom" type="range" min="4" max="16" value="9" />
+    Tamaño: <input id="zoom" type="range" min="4" max="16" value="6" />
     <label><input id="walk" type="checkbox" checked /> animar pasos</label>
   </div>
   <div id="out"></div>
 
   <script>
-    fetch("game.js")
-      .then((r) => r.text())
-      .then((src) => {
-        // sacamos solo las partes de dibujo (personajes, sprites, paleta y buildSprite)
-        const cut = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
-        const code =
-          'window.THERAPY_GAMES = {}; const state = {}; const ui = {};' +
-          cut("const CHARACTERS", "const FONT") +
-          cut("function buildSprite", "function buildFrames") +
-          "return { CHARACTERS, RECEPTIONIST, SPRITES, FEET, BASE_PAL, look, buildSprite };";
-        const G = new Function(code)();
-        start(G);
-      });
+    const files = ["game.js", "therapies/skin.js", "therapies/cryo.js", "therapies/pain.js"];
+    Promise.all(files.map((f) => fetch(f).then((r) => r.text()))).then(([game, skin, cryo, pain]) => {
+      // sacamos de game.js solo las partes de dibujo
+      const cut = (a, b) => game.slice(game.indexOf(a), game.indexOf(b));
+      const code =
+        "window.THERAPY_GAMES = {}; const state = {}; const ui = {};" +
+        cut("const CHARACTERS", "const FONT") +
+        cut("function buildSprite", "function buildFrames") +
+        "return { CHARACTERS, RECEPTIONIST, SPRITES, FEET, BASE_PAL, buildSprite };";
+      const G = new Function(code)();
 
-    function start(G) {
+      // colores y dibujos que viven en cada terapia (se leen de sus archivos)
+      const blackSuit = new Function("return " + pain.match(/blackSuit:\s*(\{[^}]*\})/)[1])();
+      const redSkin = skin.match(/redSkin:\s*'([^']+)'/)[1];
+      const tw = cryo.match(/towelPal = \{[^}]*W: "([^"]+)",\s*w: "([^"]+)",\s*B: "([^"]+)"/);
+      const towel = { W: tw[1], w: tw[2], B: tw[3] };
+      const babyRows = new Function("return " + cryo.match(/const BABY_A = (\[[^\]]*\])/)[1])();
+      start(G, { blackSuit, redSkin, towel, babyRows });
+    });
+
+    function start(G, X) {
       const out = document.getElementById("out");
       const zoom = document.getElementById("zoom");
       const walk = document.getElementById("walk");
       const cards = [];
 
-      function card(parent, title, sub, def) {
+      // rows: dibujo (sin pies) · pal: colores · flip: espejo
+      function card(parent, title, sub, rows, pal, flip, feet) {
         const div = document.createElement("div");
         div.className = "card";
         const cv = document.createElement("canvas");
         div.appendChild(cv);
         div.insertAdjacentHTML("beforeend", `<b>${title}</b><span>${sub}</span>`);
         parent.appendChild(div);
-        const pal = { ...G.BASE_PAL, ...def.pal };
-        const frames = G.FEET.map((f) => G.buildSprite(G.SPRITES[def.sprite].concat([f]), pal, false));
+        const frames = feet
+          ? G.FEET.map((f) => G.buildSprite(rows.concat([f]), pal, !!flip))
+          : [G.buildSprite(rows, pal, !!flip)];
         cards.push({ cv, frames });
       }
-
-      const LOOKS = [
-        ["start", "Inicial"],
-        ["therapy", "En terapias"],
-        ["final", "Final"],
-      ];
-      G.CHARACTERS.forEach((c) => {
-        out.insertAdjacentHTML("beforeend", `<h2>${c.name} · ${c.desc}</h2>`);
+      const section = (title) => {
+        out.insertAdjacentHTML("beforeend", `<h2>${title}</h2>`);
         const row = document.createElement("div");
         row.className = "row";
         out.appendChild(row);
-        LOOKS.forEach(([k, label]) => card(row, label, c[k].sprite, c[k]));
+        return row;
+      };
+
+      G.CHARACTERS.forEach((c) => {
+        const row = section(`${c.name} · ${c.desc}`);
+        const P = (d) => ({ ...G.BASE_PAL, ...d.pal });
+        const S = (d) => G.SPRITES[d.sprite];
+        card(row, "Inicial", c.start.sprite, S(c.start), P(c.start), false, true);
+        card(row, "Terapias", "túnica · " + c.therapy.sprite, S(c.therapy), P(c.therapy), false, true);
+        card(row, "Skin · rostro rojo", "terapia 1", S(c.therapy), { ...P(c.therapy), S: X.redSkin, p: "#f1374a" }, false, true);
+        card(row, "Skin · rostro limpio", "terapia 1", S(c.therapy), P(c.therapy), false, true);
+        card(row, "Cryo · bebé", "terapia 2", X.babyRows, { ...G.BASE_PAL, H: c.therapy.pal.H, B: "#a9d6f5", b: "#86bde3" }, false, false);
+        card(row, "Cryo · toalla", "terapia 2", S(c.therapy), { ...P(c.therapy), ...X.towel }, false, true);
+        card(row, "Pain · tú (traje negro)", "terapia 3", S(c.therapy), { ...P(c.therapy), ...X.blackSuit }, false, true);
+        card(row, "Pain · rival (blanco)", "terapia 3", S(c.therapy), P(c.therapy), true, true);
+        card(row, "Final", c.final.sprite, S(c.final), P(c.final), false, true);
       });
-      out.insertAdjacentHTML("beforeend", "<h2>Recepcionista</h2>");
-      const rr = document.createElement("div");
-      rr.className = "row";
-      out.appendChild(rr);
-      card(rr, G.RECEPTIONIST.name, G.RECEPTIONIST.sprite, G.RECEPTIONIST);
+      const rr = section("Recepcionista");
+      card(rr, G.RECEPTIONIST.name, G.RECEPTIONIST.sprite, G.SPRITES[G.RECEPTIONIST.sprite], { ...G.BASE_PAL, ...G.RECEPTIONIST.pal }, false, true);
 
       let t = 0;
       function draw() {
