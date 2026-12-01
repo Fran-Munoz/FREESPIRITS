@@ -14,7 +14,7 @@
     lives: 3, // vidas
     itemsToWin: 10, // cosas de bebé para llenar la barra
     speedStart: 3, // velocidad inicial (px por paso)
-    speedMax: 7, // velocidad cuando la barra está casi llena
+    speedMax: 7.5, // velocidad cuando la barra está casi llena
     spawnMin: 30, // pasos mínimos entre objetos
     spawnMax: 55, // pasos máximos entre objetos
     adultChance: 1, // probabilidad de que salga algo de adulto
@@ -333,6 +333,7 @@
         fog: [],
         spawn: 50,
         scroll: 0,
+        speedNow: CFG.speedStart,
         invuln: 0,
         shake: 0,
         adultStreak: 0,
@@ -361,6 +362,7 @@
           parts: [],
           spawn: 50,
           scroll: 0,
+          speedNow: CFG.speedStart,
           invuln: 0,
           shake: 0,
           adultStreak: 0,
@@ -465,9 +467,12 @@
       }
 
       function updateRun() {
-        const speed =
+        // sube poco a poco a medida que se llena la barra
+        const target =
           CFG.speedStart +
           (CFG.speedMax - CFG.speedStart) * (S.bar / CFG.itemsToWin);
+        S.speedNow = (S.speedNow || CFG.speedStart) * 0.97 + target * 0.03;
+        const speed = S.speedNow;
         S.scroll += speed;
         S.anim += speed * 0.12;
         S.babyY += (LANES[S.lane] - S.babyY) * 0.28;
@@ -627,28 +632,29 @@
       }
 
       /* ---- dibujo: carrera ---- */
-      const PAST = ["#ffeef3", "#eaf6ff", "#fffbe6", "#edfcf0"];
+      const PAST = ["#e3bccb", "#b9d3e6", "#e0d6a6", "#bfdcc4"];
 
       function drawNursery() {
         for (let y = 0; y < 96; y++)
-          R(0, y, W, 1, mix("#ffffff", "#f5f9fc", y / 96));
-        const off = (S.scroll * 0.35) % 48;
+          R(0, y, W, 1, mix("#aebfd0", "#c4d3e0", y / 96));
+        const off = (S.scroll * 0.2) % 48;
         for (let i = -1; i < 8; i++) {
           const x = i * 48 - off;
           for (let row = 0; row < 2; row++) {
             const y = 16 + row * 38 + ((i + row) % 2) * 10;
             const sx = Math.round(x + 20);
-            const col = (i + row) % 2 ? "#fff8cc" : "#e6f4ff";
+            const col = (i + row) % 2 ? "#d8d0a0" : "#9fb8cf";
             R(sx, y - 2, 1, 5, col);
             R(sx - 2, y, 5, 1, col);
-            R(x + 40, y + 6, 1, 5, "#ffffff");
-            R(x + 38, y + 8, 5, 1, "#ffffff");
+            R(x + 40, y + 6, 1, 5, "#d6e2ec");
+            R(x + 38, y + 8, 5, 1, "#d6e2ec");
           }
         }
         R(0, 90, W, 8, "#9cc98d");
         R(0, 90, W, 1, "#b8e0aa");
         R(0, 97, W, 3, "#7aa86b");
 
+        R(0, 100, W, H - 100, "#b9b3bd"); // tapa la franja de abajo
         const base = Math.floor(S.scroll / 26);
         const off2 = S.scroll % 26;
         for (let l = 0; l < 3; l++) {
@@ -657,15 +663,15 @@
             const idx = c + base;
             const tx = Math.round(c * 26 - off2);
             R(tx, top, 26, 26, PAST[((idx % 4) + 4 + l) % 4]);
-            R(tx, top, 26, 1, "#ffffff");
-            R(tx, top, 1, 26, "#ffffff");
+            R(tx, top, 26, 1, "rgba(255,255,255,.25)");
+            R(tx, top, 1, 26, "rgba(255,255,255,.25)");
             R(tx, top + 25, 26, 1, "rgba(0,0,0,.05)");
             if ((idx + l) % 3 === 0) {
               drawText(
                 String.fromCharCode(65 + ((((idx * 3 + l) % 26) + 26) % 26)),
                 tx + 9,
                 top + 8,
-                "#ffffff",
+                "rgba(255,255,255,.55)",
                 2,
               );
             }
@@ -760,7 +766,7 @@
       }
 
       function drawRun() {
-        const sx = S.shake > 0 ? Math.round(rand(-2, 2)) : 0;
+        const sx = S.shake > 0 ? Math.round(rand(-1, 1)) : 0;
         ctx.save();
         ctx.translate(sx, 0);
         drawNursery();
@@ -778,7 +784,7 @@
         ctx.globalAlpha = 1;
         ctx.restore();
         if (S.shake > 0) {
-          ctx.globalAlpha = 0.22 * (S.shake / 14);
+          ctx.globalAlpha = 0.1 * (S.shake / 14);
           R(0, 0, W, H, "#ff2a2a");
           ctx.globalAlpha = 1;
         }
@@ -878,7 +884,7 @@
           R(x, yb, 1, 1, "#3b3e43");
         }
         const flick =
-          S.ct > 200 && S.ct < 380 ? 0.8 + 0.2 * Math.sin(S.ct / 2.3) : 1;
+          S.ct > 200 && S.ct < 380 ? 0.92 + 0.08 * Math.sin(S.ct / 6) : 1;
         LIGHTS.forEach(([x, y, rx]) => {
           ctx.globalAlpha = 0.18 * flick;
           ellipse(x, y + 1, rx + 4, Math.round(rx / 2) + 2, "#cfe3ff");
@@ -967,7 +973,7 @@
         }
 
         if (S.flash > 0) {
-          ctx.globalAlpha = S.flash * 0.7;
+          ctx.globalAlpha = S.flash * 0.35;
           R(0, 0, W, H, "#ffffff");
           ctx.globalAlpha = 1;
         }

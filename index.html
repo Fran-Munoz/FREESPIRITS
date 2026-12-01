@@ -11,6 +11,7 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="cards.css" />
   </head>
   <body>
     <main id="wrap">
@@ -56,9 +57,19 @@
         <h2>¡Rehabilitados!</h2>
         <p>Ca7riel y Paco Amoroso completaron todas las terapias.</p>
         <p class="big">ERES UN FREE SPIRIT🙏🤍</p>
+        <button id="btn-card" class="fs-btn" type="button">Recibir mi carta</button>
         <button id="btn-again">Jugar de nuevo</button>
       </section>
+
+      <!-- Crédito -->
+      <p id="credit">
+        creado por
+        <a href="https://instagram.com/panchagatofloreado" target="_blank" rel="noopener">@panchagatofloreado</a>
+      </p>
     </main>
+
+    <!-- Ventana de la carta (se llena con cards-ui.js) -->
+    <div id="cardmodal" class="hidden"></div>
 
     <!-- Motor del juego -->
     <script src="game.js"></script>
@@ -68,8 +79,7 @@
     <script src="therapies/cryo.js"></script>
   <script src="therapies/pain.js"></script>
 
-    <!-- Carta coleccionable al ganar -->
-    <script src="credito.js"></script>
+    <!-- Estadísticas y cartas coleccionables -->
     <script src="analytics.js"></script>
     <script src="cards.js"></script>
     <script src="cards-ui.js"></script>

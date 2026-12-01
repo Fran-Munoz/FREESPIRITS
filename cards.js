@@ -1,16 +1,13 @@
-/* =====================================================================
-   FREE SPIRITS · CARTAS COLECCIONABLES  (cards.js)
-   Archivo independiente: no usa game.js ni ninguna librería.
+// Cartas coleccionables de Free Spirits.
+// Todo se dibuja con canvas en una cuadrícula de 136 x 240 "píxeles" y se amplía
+// sin suavizar, igual que el juego. No usa game.js ni librerías.
+//
+// Uso:
+//   const card = FSCards.roll({ username: "fran", name: "Francisca" });
+//   FSCards.render(canvas, card, { side: "front" });
+//   FSCards.download(card); // PNG de 1080x1920 (formato historia)
+//   FSCards.share(card); // menú de compartir del celular
 
-   Uso rápido
-     const card = FSCards.roll({ username: 'fran', name: 'Francisca' });
-     FSCards.render(canvas, card, { side: 'front', t: performance.now()/1000 });
-     FSCards.download(card, { side: 'front' });   // PNG 1080x1920 (formato historia)
-     FSCards.share(card);                          // hoja de compartir (Instagram, etc.)
-
-   Todo el arte se dibuja en una cuadrícula de 136 x 240 "píxeles" y se
-   amplía sin suavizar, igual que el juego.
-   ===================================================================== */
 (function (global) {
   "use strict";
 

@@ -27,7 +27,7 @@
     dodgeCd: 16,        // espera antes de poder esquivar otra vez
     missPenalty: 15,    // pasos extra de recuperación si tu bofetada es esquivada
     // --- rival (controlado por el juego) ---
-    aiWindup: 11,       // pasos que tarda en pegar (más alto = más fácil esquivar)
+    aiWindup: 22,       // pasos que tarda en pegar (más alto = más fácil esquivar)
     aiSwingDur: 26,
     aiGapMin: 8,       // pausa mínima entre sus ataques
     aiGapMax: 33,       // pausa máxima entre sus ataques
