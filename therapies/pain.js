@@ -33,7 +33,7 @@
     aiGapMax: 33,       // pausa máxima entre sus ataques
     aiDodge: 0.8,      // probabilidad de que esquive tu bofetada (0 a 1)
     // --- ropa del jugador elegido ---
-    blackSuit: { W: '#1d1d24', w: '#0e0e13', B: '#5d5d6b' },
+    blackSuit: { W: '#1d1d24', w: '#0e0e13', B: '#6c6c72' },
   };
 
   const FY = 162;         // línea de pies de los dos personajes
