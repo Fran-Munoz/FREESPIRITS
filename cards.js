@@ -446,6 +446,13 @@
 
   /* ---------- Cabezas chibi ---------- */
   function eyes(g, o, y, side) {
+    if (o.blind && side) {
+      // antifaz visto de perfil: banda negra que cruza los ojos y rodea la cabeza
+      g.r(-8, y + 6, 14, 4, "#16161b");
+      g.r(-1, y + 5, 7, 1, "#16161b");
+      g.r(0, y + 6, 4, 1, "#4a4a58"); // brillo de la tela
+      return;
+    }
     if (o.blind) {
       g.r(-7, y + 6, 15, 4, "#16161b");
       g.p(-8, y + 7, "#16161b");
@@ -630,9 +637,7 @@
     if (o.who === "ca") g.r(-9, y + 3, 9, 13, w.h);
     g.r(-5, y + 3, 11, 10, sk);
     g.r(-4, y + 13, 9, 1, sk);
-    g.p(6, y + 8, sk);
-    g.p(7, y + 9, sk);
-    g.p(6, y + 9, SKS);
+    g.r(6, y + 8, 1, 2, sk); // naricita chiquita y redonda
     g.r(-6, y + 9, 2, 1, "#f3a0a6");
     g.p(-2, y + 8, SKS);
     g.p(-2, y + 9, SKS);
@@ -812,8 +817,6 @@
       gloss(g, -6, -23, 13, 11, "#432519", 3, "#a8765c");
       if (dir !== "back") {
         pr(g, -3, -23, 7, 11, "baroque", 5, 2);
-        g.r(-4, -23, 1, 11, "#f0c4b0");
-        g.r(4, -23, 1, 11, "#f0c4b0");
         pr(g, -1, -23, 3, 4, "shorts", 2, 2); // pañuelo estampado al cuello
         g.r(-6, -18, 1, 1, "#ffd34d");
         g.r(6, -18, 1, 1, "#ffd34d");
@@ -996,6 +999,7 @@
     ctx.translate(Math.round(x), Math.round(y + (o.dy || 0)));
     if (o.rot) ctx.rotate(o.rot);
     if (o.flip) ctx.scale(-1, 1);
+    if (o.scale) ctx.scale(o.scale, o.scale); // escala entera: primer plano (perspectiva)
     const dir = o.dir || "front";
     if (!o.noShadow && !o.rot) {
       ctx.globalAlpha = 0.2;
@@ -1617,9 +1621,9 @@
           mouth: "smile",
           dy: bob(t, a, ph),
         });
-      pat(22, 100, "ca", "#a9b0bd", "#8a92a2", "line", 0);
+      pat(22, 100, "paco", "#a9b0bd", "#8a92a2", "line", 0);
       nurse(40, 106, "#cdb08c", "#e8d4b4", 1);
-      pat(66, 96, "paco", "#3a6fb0", "#2a5590", "smile", 1);
+      pat(66, 96, "ca", "#3a6fb0", "#2a5590", "smile", 1);
       nurse(84, 102, "#6a2f24", "#8c4636", 0);
       pat(110, 104, "ca", "#a9b0bd", "#8a92a2", "line", 0);
       // osito de peluche con moño turquesa
@@ -1718,106 +1722,150 @@
           Math.floor(cellRand(i, 2, 6) * 66),
           cellRand(i, 3, 6) > 0.5 ? "#c3d1d2" : "#a9bbbd",
         );
-      // sofá verde grisáceo: respaldo recto con costura, asiento con frente redondeado
-      g.r(0, 56, 120, 30, "#8fa996");
-      g.r(0, 54, 120, 3, "#b0c7b5");
-      g.r(0, 85, 120, 2, "#6f8976");
-      for (let x = 30; x < 120; x += 45) {
-        g.r(x, 58, 1, 27, "#7a9582");
-        g.r(x + 1, 58, 1, 27, "#a3bba8");
-      }
-      g.r(0, 86, 120, 14, "#7f9b88");
-      g.r(0, 86, 120, 3, "#a9c1ae");
-      g.r(0, 98, 120, 4, "#617b6a");
-      g.e(4, 82, 12, 20, "#6e8a79");
-      g.e(4, 78, 10, 14, "#86a18f");
-      g.e(116, 82, 12, 20, "#6e8a79");
-      g.e(116, 78, 10, 14, "#86a18f");
-      g.r(0, 102, 120, 18, "#8d908f");
+      // sofá verde grisáceo visto en diagonal (cámara de 3/4, más cerca de la escena)
+      g.poly([[0, 64], [120, 40], [120, 92], [0, 108]], "#8fa996"); // respaldo
+      g.l(0, 64, 120, 40, "#b0c7b5", 2); // borde superior claro
+      g.l(0, 108, 120, 92, "#6f8976", 2);
+      g.l(38, 60, 38, 104, "#7a9582", 1); // costuras del respaldo
+      g.l(39, 60, 39, 104, "#a3bba8", 1);
+      g.l(84, 46, 84, 98, "#7a9582", 1);
+      g.l(85, 46, 85, 98, "#a3bba8", 1);
+      g.poly([[100, 44], [120, 40], [120, 64], [104, 68]], "#85a08d"); // módulo del fondo
+      g.poly([[0, 104], [120, 88], [120, 120], [0, 120]], "#7f9b88"); // asiento
+      g.l(0, 104, 120, 88, "#a9c1ae", 2);
+      g.poly([[0, 116], [120, 108], [120, 120], [0, 120]], "#617b6a"); // frente del asiento
+      g.e(8, 96, 14, 22, "#6e8a79"); // apoyabrazos izquierdo
+      g.e(8, 90, 11, 15, "#86a18f");
       for (let i = 0; i < 120; i++)
         g.p(
           Math.floor(cellRand(i, 4, 8) * 120),
-          102 + Math.floor(cellRand(i, 5, 8) * 18),
-          cellRand(i, 6, 8) > 0.5 ? "#9b9e9d" : "#7f8281",
+          96 + Math.floor(cellRand(i, 5, 8) * 24),
+          cellRand(i, 6, 8) > 0.5 ? "#89a592" : "#76917f",
         );
-      g.e(60, 101, 44, 4, "#5a7364");
     },
     fg(g, t, a) {
+      // Versión "tierna" (cuerpo chibi como los demás personajes de las cartas):
+      // cabeza grande con capucha gris y forro blanco, cuerpito redondo, piernas cortas
+      // cruzadas, y un pie de pijama en la boca (los labios quedan por encima del pie),
+      // sujeto con las dos manitas.
       const b = bob(t, a),
-        w = a ? tick(t, 3) % 2 : 0,
-        G = "#a3acba",
-        GD = "#848d9e",
-        GL = "#c9cfdb";
-      // tronco del mono
-      g.r(49, 56 + b, 24, 22, G);
-      g.r(50, 55 + b, 22, 1, G);
-      g.r(70, 57 + b, 3, 21, GD);
-      g.r(50, 58 + b, 2, 16, GL);
-      g.r(60, 59 + b, 1, 17, GD);
-      for (let y = 60; y < 76; y += 4) g.p(59, y + b, GL); // botones/cierre
-      // pierna derecha: rodilla arriba y piecito con suela apoyado en el asiento
-      g.l(68, 74, 78, 68, G, 7);
-      g.l(78, 68, 80, 86, G, 7);
-      g.p(76, 67, GL);
-      g.p(77, 68, GL);
-      g.r(76, 84, 9, 2, GD);
-      g.e(82, 90, 7, 4, G);
-      g.e(83, 92, 6, 2, "#dfe3ea");
-      g.p(79, 90, GD);
-      g.p(82, 91, GD);
-      g.p(85, 90, GD);
-      // cabeza: capucha gris con forro blanco, carita adentro
-      g.e(60, 40 + b, 16, 15, GD);
-      g.e(60, 40 + b, 15, 14, G);
-      g.r(46, 28 + b, 28, 1, GL);
-      g.p(52, 27 + b, GL);
-      g.r(56, 26 + b, 8, 1, GD);
-      g.e(60, 43 + b, 11, 10, "#f3f1ea");
-      g.e(60, 44 + b, 9, 9, "#f2cfa8");
-      g.r(51, 35 + b, 19, 4, "#1c1b21");
-      g.p(51, 39 + b, "#1c1b21");
-      g.p(69, 39 + b, "#1c1b21");
-      g.p(55, 39 + b, "#1c1b21");
-      g.p(64, 39 + b, "#1c1b21");
-      g.p(58, 39 + b, "#1c1b21");
-      g.p(61, 38 + b, "#46434f");
-      g.p(55, 36 + b, "#46434f");
+        G = "#a9b0bd",
+        GD = "#8a92a2",
+        GDD = "#6c7485",
+        GL = "#cfd5e0",
+        WH = "#f6f4ee",
+        K = "#1c1b21",
+        SKN = "#f2cfa8",
+        SKD = "#dca486",
+        SOLE = "#dfe3ea",
+        LIP = "#d9808c",
+        LIPD = "#b85a68";
+      // tubo redondeado con contorno oscuro (así los miembros no se funden con el cuerpo)
+      const tube = (x1, y1, x2, y2, w, c) => {
+        g.l(x1, y1, x2, y2, GD, w + 2);
+        g.l(x1, y1, x2, y2, c || G, w);
+      };
+      // ---- base de las piernas (une todo y no deja huecos) ----
+      g.e(62, 94, 31, 8, GD);
+      g.e(62, 93, 30, 7, G);
+      // ---- pierna izquierda: rodilla a la izquierda, la espinilla cruza hacia el centro ----
+      tube(34, 92, 66, 98, 7);
+      g.e(33, 92, 8, 6, GD);
+      g.e(33, 91, 7, 5, G);
+      g.e(31, 89, 4, 2, GL);
+      g.l(37, 91, 60, 95, GL, 1);
+      // pie de esa pierna, con la suela hacia la cámara
+      g.e(72, 99, 10, 6, GD);
+      g.e(72, 98, 9, 5, G);
+      g.e(73, 100, 6, 3, SOLE);
+      g.p(71, 100, GD);
+      g.p(74, 100, GD);
+      g.r(63, 94, 2, 8, GD); // puño del tobillo
+      // ---- pierna derecha: el muslo queda sobre el asiento ----
+      tube(64, 94, 88, 92, 7);
+      // ---- cuerpito redondo con cierre ----
+      g.e(62, 74, 19, 17, GD);
+      g.e(62, 73, 18, 16, G);
+      g.e(55, 66, 7, 5, GL); // luz del pecho
+      g.l(63, 60, 63, 88, GD, 1); // cierre
+      for (let y = 64; y < 88; y += 4) g.p(62, y, GL);
+      g.e(62, 88, 18, 3, GD);
+      // ---- cabeza grande: capucha + forro blanco + carita ----
+      const hy = 41 + b;
+      g.e(62, hy, 24, 21, GD);
+      g.e(62, hy - 1, 23, 20, G);
+      g.e(83, hy + 12, 5, 8, G); // capucha que cuelga atrás
+      g.e(84, hy + 14, 3, 6, GD);
+      g.e(50, hy - 12, 10, 4, GL); // luz de la capucha
+      g.e(62, hy + 3, 17, 16, WH); // forro blanco
+      g.e(62, hy + 4, 15, 14, "#e2ded2");
+      g.e(62, hy + 4, 14, 13, WH);
+      g.r(49, hy + 2, 27, 15, SKN); // carita
+      g.r(51, hy + 17, 23, 1, SKN);
+      g.r(48, hy + 6, 1, 8, SKN);
+      g.r(76, hy + 6, 1, 8, SKN);
+      // flequillo oscuro (pelo de Ca7riel)
+      g.r(49, hy - 3, 27, 6, K);
+      g.r(47, hy - 1, 3, 8, K);
+      g.r(75, hy - 1, 3, 8, K);
+      g.p(53, hy + 3, K);
+      g.p(58, hy + 3, K);
+      g.p(66, hy + 3, K);
+      g.p(71, hy + 3, K);
+      g.r(52, hy - 2, 4, 1, "#46434f");
+      g.r(64, hy - 2, 3, 1, "#46434f");
       const bl = a && tick(t, 1) % 4 === 3;
       if (bl) {
-        g.r(54, 43 + b, 3, 1, "#2d2430");
-        g.r(64, 43 + b, 3, 1, "#2d2430");
+        g.r(53, hy + 8, 5, 1, "#2d2430");
+        g.r(67, hy + 8, 5, 1, "#2d2430");
       } else {
-        g.r(54, 42 + b, 3, 3, "#2d2430");
-        g.r(64, 42 + b, 3, 3, "#2d2430");
-        g.p(54, 42 + b, "#ffffff");
-        g.p(64, 42 + b, "#ffffff");
+        g.r(53, hy + 6, 5, 5, "#2d2430");
+        g.r(67, hy + 6, 5, 5, "#2d2430");
+        g.r(54, hy + 7, 2, 2, "#ffffff");
+        g.r(68, hy + 7, 2, 2, "#ffffff");
       }
-      g.r(52, 46 + b, 2, 1, "#f3a0a6");
-      g.r(68, 46 + b, 2, 1, "#f3a0a6");
-      // pierna izquierda: sube doblada hasta la boca
-      g.l(53, 74, 45, 64, G, 7);
-      g.l(45, 64, 55, 54 + b, G, 7);
-      g.p(44, 63, GL);
-      g.p(46, 62, GL);
-      // PIE del mono, grande y claro: puño del tobillo, suela con textura, dedos y costura
-      const fy = 50 + b - w;
-      g.r(51, fy + 3, 8, 3, GD); // puño del tobillo
-      g.e(61, fy, 9, 7, G);
-      g.e(61, fy, 9, 1, GL); // pie
-      g.e(62, fy + 1, 6, 5, "#dfe3ea"); // suela clara
-      for (let i = 0; i < 3; i++)
-        for (let j = 0; j < 2; j++) g.p(59 + i * 3, fy - 1 + j * 3, "#a3acba"); // textura antideslizante
-      g.p(57, fy - 5, GD);
-      g.p(60, fy - 6, GD);
-      g.p(63, fy - 6, GD);
-      g.p(66, fy - 5, GD); // dedos
-      g.r(67, fy - 2, 2, 5, GD); // costura lateral
-      g.r(56, 49 + b, 2, 1, "#c9706c"); // labio asomando bajo el pie
-      // manitas sujetando el pie
-      g.e(54, 56 + b, 3, 3, G);
-      g.e(68, 55 + b, 3, 3, G);
-      g.p(53, 55 + b, GL);
-      g.p(67, 54 + b, GL);
+      g.r(50, hy + 11, 3, 2, "#f3a0a6"); // mejillas
+      g.r(72, hy + 11, 3, 2, "#f3a0a6");
+      // ---- pierna levantada: sube desde la rodilla, por delante del cuerpo, hasta el pie ----
+      tube(88, 90, 71, 75 + b, 7);
+      g.l(86, 86, 73, 73 + b, GL, 1); // luz en el borde de arriba
+      g.e(89, 91, 8, 6, GD); // rodilla (tapa el arranque del tubo: la pierna sale de ahí)
+      g.e(88, 90, 7, 5, G);
+      g.e(90, 88, 4, 2, GL);
+      // ---- pie: planta clara con forma de huella, talón redondo ----
+      g.e(62, 62 + b, 9, 8, GDD); // contorno
+      g.r(57, 62 + b, 11, 9, GDD);
+      g.e(62, 71 + b, 6, 5, GDD);
+      g.e(62, 62 + b, 8, 7, G);
+      g.r(58, 62 + b, 9, 8, G);
+      g.e(62, 71 + b, 5, 4, G);
+      g.e(62, 62 + b, 6, 5, SOLE); // planta: parte ancha
+      g.r(59, 64 + b, 7, 5, SOLE); // arco
+      g.e(62, 71 + b, 3, 3, SOLE); // talón
+      g.r(63, 66 + b, 3, 1, G);
+      g.r(59, 67 + b, 3, 1, G); // curva del arco
+      for (const [x, y] of [[60, 60], [64, 60], [62, 63], [60, 66], [64, 66], [62, 70]]) g.p(x, y + b, "#a9b0bd"); // dibujo antideslizante
+      g.l(71, 81 + b, 77, 74 + b, GDD, 2); // puño del tobillo (cruza el tubo de la pierna)
+      // ---- boca: un solo labio, finito, POR ENCIMA del pie (la punta queda escondida) ----
+      g.r(57, hy + 13, 11, 1, SKN); // tapa la puntita del pie: queda escondida tras el labio
+      g.r(57, hy + 14, 11, 1, LIPD); // borde del labio
+      g.r(57, hy + 15, 11, 1, LIP); // labio
+      g.p(56, hy + 14, "#6a1a26");
+      g.p(56, hy + 15, "#6a1a26");
+      g.p(68, hy + 14, "#6a1a26");
+      g.p(68, hy + 15, "#6a1a26"); // comisuras de la boca alrededor del pie
+      g.p(59, hy + 15, "#f0b0b8"); // brillito
+      // ---- bracitos y manitas que sujetan el pie ----
+      g.l(46, 78, 54, 67 + b, GD, 6);
+      g.l(46, 78, 54, 67 + b, G, 4);
+      g.l(78, 78, 70, 67 + b, GD, 6);
+      g.l(78, 78, 70, 67 + b, G, 4);
+      g.e(54, 67 + b, 4, 4, SKD);
+      g.e(54, 66 + b, 3, 3, SKN);
+      g.e(70, 67 + b, 4, 4, SKD);
+      g.e(70, 66 + b, 3, 3, SKN);
+      g.p(53, 65 + b, "#fff0e0");
+      g.p(69, 65 + b, "#fff0e0");
     },
     ov(g, t, a) {
       if (a) {
@@ -1852,6 +1900,75 @@
     g.l(x - 3, y - 3, x + 3, y + 3, "#ffd34d", 1);
     g.l(x + 3, y - 3, x - 3, y + 3, "#ffd34d", 1);
   }
+  // Bofetada: el que pega mira a cámara (con antifaz y la boca gritando) y estira el brazo
+  // hasta la cabeza del otro, que se ve DE ESPALDAS y se tambalea con el golpe.
+  // Animada: prepara el golpe / golpea.
+  function plafS(g, x, y) {
+    // estrellita de impacto chica (no tapa la mano ni la cabeza)
+    g.r(x - 1, y - 3, 2, 7, "#fff2b0");
+    g.r(x - 3, y - 1, 7, 2, "#fff2b0");
+    g.p(x - 2, y - 2, "#ffd34d");
+    g.p(x + 2, y - 2, "#ffd34d");
+    g.p(x - 2, y + 2, "#ffd34d");
+    g.p(x + 2, y + 2, "#ffd34d");
+  }
+  function slapHit(t, a) {
+    return a ? tick(t, 1.5) % 2 === 1 : true;
+  }
+  // Perspectiva (como en la foto): casi superpuestos. El golpeado está en primer plano, de
+  // espaldas; el que pega está detrás, de frente, con antifaz y la boca abierta, y le pega
+  // CRUZANDO el brazo por delante del pecho: Ca7riel con la derecha, Paco con la izquierda.
+  // Los dos con el mismo tamaño de píxel.
+  const FYV = 108, // pies del golpeado (cerca de la cámara, queda cortado por abajo)
+    FYS = 96; // pies del que pega (un poco más lejos)
+  function slapX(c, hit) {
+    const vx = c.vx + (hit ? 2 * c.f : 0); // f: 1 = el que pega está a la izquierda, -1 = a la derecha
+    return { vx, hx: vx - c.f * 9, hy: FYV - 31 };
+  }
+  function slap(g, t, a, c) {
+    const hit = slapHit(t, a),
+      f = c.f,
+      { vx, hx, hy } = slapX(c, hit),
+      ax = hx - c.sx,
+      ay = hy - FYS;
+    // f = 1 → pega Ca7riel con la DERECHA (brazo del lado izquierdo de la imagen) cruzando el pecho
+    // f = -1 → pega Paco con la IZQUIERDA (brazo del lado derecho de la imagen) cruzando el pecho
+    A(g, c.sx, FYS, {
+      who: c.slapper,
+      outfit: c.sOutfit,
+      blind: true,
+      mouth: hit ? "laugh" : "open",
+      arms: hit
+        ? f === 1
+          ? { L: [ax, ay], R: [9, -11] }
+          : { L: [-9, -11], R: [ax, ay] }
+        : f === 1
+          ? { L: [-11, -37], R: [9, -11] }
+          : { L: [-9, -11], R: [11, -37] },
+      dy: bob(t, a, 1),
+    });
+    A(g, vx, FYV, {
+      who: c.victim,
+      outfit: c.vOutfit,
+      dir: "back",
+      arms: c.vArms,
+      dy: bob(t, a),
+    });
+    if (hit) {
+      // el brazo que pega, con contorno, por delante del pecho y hasta la cara del otro
+      const px = c.sx + (f === 1 ? -6 : 6),
+        py = FYS - 21 + bob(t, a, 1),
+        col = c.sOutfit === "bare" ? "#d9a67c" : "#3a3a46";
+      g.l(px, py, hx, hy, "#241b2e", 4);
+      g.l(px, py, hx, hy, col, 2);
+      g.e(hx, hy, 4, 4, "#241b2e");
+      g.e(hx, hy, 3, 3, "#dca486");
+      g.e(hx, hy - 1, 2, 2, "#f2cfa8");
+      for (const [dx, dy] of [[12, -36], [15, -31], [11, -27]]) g.p(vx + f * dx, FYV + dy, "#bfe6f5");
+    }
+  }
+  const SLAP1 = { f: 1, sx: 48, vx: 62, slapper: "ca", sOutfit: "bare", victim: "paco", vOutfit: "black", vArms: "down" },
+    SLAP2 = { f: -1, sx: 72, vx: 58, slapper: "paco", sOutfit: "black", victim: "ca", vOutfit: "bare", vArms: "behind" };
   SC.push({
     id: "dolor1",
     title: "PAIN ENDURENCE MENTHORING I",
@@ -1860,29 +1977,11 @@
     accent: "#7fa8c4",
     bg: slapRoom,
     fg(g, t, a) {
-      const sw = a ? tick(t, 1.5) % 2 : 1;
-      A(g, 34, 112, {
-        who: "ca",
-        outfit: "bare",
-        dir: "back",
-        arms: "behind",
-        dy: bob(t, a),
-      });
-      A(g, 84, 100, {
-        who: "paco",
-        outfit: "black",
-        flip: true,
-        blind: true,
-        mouth: "grit",
-        arms: sw
-          ? { L: [-9, -11], R: [20, -24] }
-          : { L: [-9, -11], R: [12, -30] },
-        dy: bob(t, a, 1),
-      });
+      slap(g, t, a, SLAP1);
     },
     ov(g, t, a) {
-      if (a && tick(t, 1.5) % 2 === 1) plaf(g, 56, 70);
-      else if (!a) plaf(g, 56, 70);
+      const hit = slapHit(t, a);
+      if (hit) plafS(g, slapX(SLAP1, hit).hx + 3, 67);
     },
   });
   SC.push({
@@ -1893,28 +1992,11 @@
     accent: "#7fa8c4",
     bg: slapRoom,
     fg(g, t, a) {
-      const sw = a ? tick(t, 1.5) % 2 : 1;
-      A(g, 38, 102, {
-        who: "ca",
-        outfit: "bare",
-        blind: true,
-        mouth: "grit",
-        arms: sw
-          ? { L: [-9, -11], R: [21, -26] }
-          : { L: [-9, -11], R: [13, -31] },
-        dy: bob(t, a, 1),
-      });
-      A(g, 88, 112, {
-        who: "paco",
-        outfit: "black",
-        dir: "back",
-        arms: "down",
-        dy: bob(t, a),
-      });
+      slap(g, t, a, SLAP2);
     },
     ov(g, t, a) {
-      if (a && tick(t, 1.5) % 2 === 1) plaf(g, 66, 74);
-      else if (!a) plaf(g, 66, 74);
+      const hit = slapHit(t, a);
+      if (hit) plafS(g, slapX(SLAP2, hit).hx - 3, 67);
     },
   });
 
