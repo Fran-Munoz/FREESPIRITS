@@ -33,6 +33,12 @@ soundPain.preload = "auto";
 soundPain.volume = 0.5;
 soundPain.loop = true;
 
+// música de la pantalla final (cuando salen al exterior a recibir el premio)
+const soundEnd = new Audio("sounds/end.wav");
+soundEnd.preload = "auto";
+soundEnd.volume = 0.5;
+soundEnd.loop = true;
+
 function playMusic(music) {
   // Si la canción pedida ya está sonando, no hace nada (evita el reinicio)
   if (music && !music.paused) return;
@@ -42,10 +48,16 @@ function playMusic(music) {
   soundCryo.pause();
   soundSkin.pause();
   soundPain.pause();
+  soundEnd.pause();
 
   if (!music || isMuted) return;
 
-  music.currentTime = music === soundInicio ? 0.2 : 1;
+  // segundo desde el que empieza cada canción
+  const START = new Map([
+    [soundInicio, 0.2],
+    [soundEnd, 1],
+  ]);
+  music.currentTime = START.get(music) ?? 1;
 
   music
     .play()
@@ -259,13 +271,12 @@ const SPRITES = {
     ".HHHHHHHH.",
     ".hSSSSSSh.",
     ".HSESSESH.",
-    ".HpSSSSpH.",
-    "..SSSSSS..",
+    "..pSSSSp..",
+    "...SSSS...",
     "...WWWW...",
     "..WWWWWW..",
     ".WWWWWWWW.",
     ".SWBBBBWS.",
-    "..WWWWWW..",
     "..WWWWWW..",
     "..WWWWWW..",
     "..wwwwww..",
@@ -313,8 +324,7 @@ const SPRITES = {
     ".hHSSSSHh.",
     ".SSESSESS.",
     "..pSSSSp..",
-    "...SSSS...",
-    "..HWWWWH..",
+    "..SSSSSS..",
     ".HHWWWWHH.",
     ".WWWWWWWW.",
     ".SWBBBBWS.",
@@ -330,8 +340,8 @@ const SPRITES = {
     ".HSSSSSSH.",
     ".SSESSESS.",
     "..pSSSSp..",
-    "..SSSSSS..",
-    "..HWWWWH..",
+    "..HSSSSH..",
+    "..WWWWWW..",
     ".WWWWWWWW.",
     ".SWBBBBWS.",
     "..WWWWWW..",
@@ -458,7 +468,7 @@ function setMuted(muted) {
   }
   drawMuteIcon();
 
-  [soundInicio, soundReception, soundCryo, soundSkin, soundPain].forEach((s) => {
+  [soundInicio, soundReception, soundCryo, soundSkin, soundPain, soundEnd].forEach((s) => {
     if (!s) return;
     s.muted = isMuted;
     if (isMuted) s.pause();
@@ -466,7 +476,7 @@ function setMuted(muted) {
 
   if (!isMuted) {
     if (state.scene === "exterior") {
-      playMusic(soundInicio);
+      playMusic(state.phase === "win" ? soundEnd : soundInicio);
     } else if (state.scene === "reception") {
       playMusic(soundReception);
     } else if (state.scene === "therapy") {
@@ -1016,6 +1026,7 @@ function exitTherapy() {
   if (state.busy) return;
   stopTherapyGame();
   transition(() => {
+    playMusic(soundReception); // vuelve la música del lobby
     state.scene = "reception";
     state.phase = "menu";
     player.x = 172;
@@ -1030,6 +1041,7 @@ function exitTherapy() {
 ui.exit.addEventListener("click", exitTherapy);
 
 function completeTherapy(t) {
+  playMusic(soundReception); // vuelve la música del lobby
   state.scene = "reception";
   state.done.add(t.id);
   saveProgress();
@@ -1078,6 +1090,7 @@ function setupWin() {
   });
   confetti = [];
   ui.win.classList.remove("hidden");
+  playMusic(soundEnd);
 
   // Sin reinicio automático: el juego vuelve a empezar con "Jugar de nuevo"
   // (así hay tiempo de sacar la carta).
@@ -1870,7 +1883,7 @@ function toLogical(e) {
 document.addEventListener(
   "click",
   function iniciarAudio() {
-    if (state.scene === "exterior") {
+    if (state.scene === "exterior" && state.phase !== "win") {
       playMusic(soundInicio);
     }
   },

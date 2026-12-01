@@ -16,7 +16,7 @@
     brush: 6,          // radio del pincel (más grande = más fácil)
     need: 1,        // fracción del cuadro que debe quedar roja (0 a 1)
     paint: ['#d5061a', '#e02033', 'rgb(177, 0, 0)'],   // tonos del rojo
-    redSkin: '#f9405c',                          // rostro rojo del personaje
+    redSkin: '#e4234ad3',                          // rostro rojo del personaje
   };
 
   // Cuadro (en píxeles lógicos del lienzo de 320 x 180)

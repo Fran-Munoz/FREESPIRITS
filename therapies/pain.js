@@ -444,7 +444,7 @@
         // mejilla roja: crece con cada bofetada recibida
         if (f.got > 0) {
           ctx.globalAlpha = Math.min(0.85, 0.25 + f.got * 0.12);
-          R(left + (f.dir > 0 ? 35 : 15), top + 30, 10, 10, '#e0323c');
+          R(left + (f.dir > 0 ? 35 : 15), top + 30, 10, 10, '#cc0033');
           ctx.globalAlpha = 1;
         }
 

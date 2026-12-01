@@ -1330,7 +1330,7 @@
   SC.push({
     id: "estudio",
     title: "RITUAL DE SONIDO",
-    sub: "SALA CIRCULAR · ENSAYO",
+    sub: "SALA CIRCULAR",
     who: ["paco", "ca"],
     accent: "#d6cfc4",
     bg(g) {
