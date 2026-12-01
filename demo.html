@@ -121,7 +121,7 @@
       const cards = [];
 
       // rows: dibujo (sin pies) · pal: colores · flip: espejo
-      function card(parent, title, sub, rows, pal, flip, feet) {
+      function card(parent, title, sub, rows, pal, flip, feet, box) {
         const div = document.createElement("div");
         div.className = "card";
         const cv = document.createElement("canvas");
@@ -131,7 +131,7 @@
         const frames = feet
           ? G.FEET.map((f) => G.buildSprite(rows.concat([f]), pal, !!flip))
           : [G.buildSprite(rows, pal, !!flip)];
-        cards.push({ cv, frames });
+        cards.push({ cv, frames, box: box || [12, 18] }); // igual que en el juego: cada personaje se estira a una caja fija de 12×18
       }
       const section = (title) => {
         out.insertAdjacentHTML("beforeend", `<h2>${title}</h2>`);
@@ -149,7 +149,7 @@
         card(row, "Terapias", "túnica · " + c.therapy.sprite, S(c.therapy), P(c.therapy), false, true);
         card(row, "Skin · rostro rojo", "terapia 1", S(c.therapy), { ...P(c.therapy), S: X.redSkin, p: "#f1374a" }, false, true);
         card(row, "Skin · rostro limpio", "terapia 1", S(c.therapy), P(c.therapy), false, true);
-        card(row, "Cryo · bebé", "terapia 2", X.babyRows, { ...G.BASE_PAL, H: c.therapy.pal.H, B: "#a9d6f5", b: "#86bde3" }, false, false);
+        card(row, "Cryo · bebé", "terapia 2", X.babyRows, { ...G.BASE_PAL, H: c.therapy.pal.H, B: "#a9d6f5", b: "#86bde3" }, false, false, [32, 22]);
         card(row, "Cryo · toalla", "terapia 2", S(c.therapy), { ...P(c.therapy), ...X.towel }, false, true);
         card(row, "Pain · tú (traje negro)", "terapia 3", S(c.therapy), { ...P(c.therapy), ...X.blackSuit }, false, true);
         card(row, "Pain · rival (blanco)", "terapia 3", S(c.therapy), P(c.therapy), true, true);
@@ -161,10 +161,12 @@
       let t = 0;
       function draw() {
         const z = +zoom.value;
-        cards.forEach(({ cv, frames }) => {
+        cards.forEach(({ cv, frames, box }) => {
           const img = frames[walk.checked ? Math.floor(t / 20) % frames.length : 0];
-          cv.width = img.width * z;
-          cv.height = img.height * z;
+          // el juego dibuja cada sprite en una caja fija (12×18; el bebé de cryo 32×22),
+          // así que los que tienen menos filas se ESTIRAN: acá se ve igual que en el juego
+          cv.width = box[0] * z;
+          cv.height = box[1] * z;
           const g = cv.getContext("2d");
           g.imageSmoothingEnabled = false;
           g.drawImage(img, 0, 0, cv.width, cv.height);
