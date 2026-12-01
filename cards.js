@@ -1561,7 +1561,7 @@
   /* ===== 6 · CRYO CEREBRAL REBIRTH ===== */
   SC.push({
     id: "cryo",
-    title: "CRYO CEREBRAL REBIRTH",
+    title: "GOO GOO GA GA",
     sub: "TERAPIA 2 · SALA NURSERY",
     who: ["ca", "paco"],
     accent: "#8fbfe0",
@@ -1857,8 +1857,8 @@
   }
   SC.push({
     id: "dolor1",
-    title: "PAIN ENDURENCE MENTHORING",
-    sub: "TERAPIA 3 · MENTORÍA",
+    title: "PAIN ENDURENCE MENTHORING I",
+    sub: "RONDA CONFRONTACIÓN",
     who: ["ca", "paco"],
     accent: "#7fa8c4",
     bg: slapRoom,
@@ -1890,8 +1890,8 @@
   });
   SC.push({
     id: "dolor2",
-    title: "PAIN ENDURENCE MENTHORING",
-    sub: "RONDA FINAL · CONFRONTACIÓN",
+    title: "PAIN ENDURENCE MENTHORING II",
+    sub: "RONDA CONFRONTACIÓN",
     who: ["ca", "paco"],
     accent: "#7fa8c4",
     bg: slapRoom,
@@ -1924,8 +1924,8 @@
   /* ===== 10 · BAÑO DE HIELO ===== */
   SC.push({
     id: "hielo",
-    title: "BAÑO DE HIELO",
-    sub: "CRIOTERAPIA · PATIO",
+    title: "AY AY AY",
+    sub: "BAÑO DE HIELO",
     who: ["ca", "paco"],
     accent: "#aab8c8",
     bg(g) {
@@ -2039,7 +2039,7 @@
   /* ===== 11 · LUZ ROJA ===== */
   SC.push({
     id: "luzroja",
-    title: "LUZ ROJA",
+    title: "LO QUIERO YA !",
     sub: "TERAPIA DE LUZ · SALA ROJA",
     who: ["paco", "ca"],
     accent: "#ff5a50",
