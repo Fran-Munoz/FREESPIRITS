@@ -355,8 +355,8 @@ const BASE_PAL = {
   p: "#f3a0a6",
   W: "#ffffff",
   w: "#d3d9e3",
-  B: "#d8b878",
-  F: "#8a5a3c",
+  B: "#a9a9a9",
+  F: "#f8f8f8",
 };
 const OUTLINE = "#3a3146";
 
