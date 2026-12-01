@@ -54,10 +54,10 @@ function playMusic(music) {
 
   // segundo desde el que empieza cada canción
   const START = new Map([
-    [soundInicio, 0.2],
-    [soundEnd, 1],
+    [soundInicio, 0],
+    [soundEnd, 0],
   ]);
-  music.currentTime = START.get(music) ?? 1;
+  music.currentTime = START.get(music) ?? 0;
 
   music
     .play()
