@@ -54,8 +54,8 @@
 
   THERAPY_GAMES.pain = {
     meta: {
-      id: 'pain', order: 3, icon: '✋',
-      name: 'Pain endurence menthoring', level: 'hard',
+      id: 'pain', order: 2, icon: '✋',
+      name: 'Pain endurence menthoring', level: 'medium',
       desc: 'Abofetéate con tu rival',
     },
 

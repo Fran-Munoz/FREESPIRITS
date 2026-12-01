@@ -13,8 +13,8 @@
   const CFG = {
     lives: 3, // vidas
     itemsToWin: 10, // cosas de bebé para llenar la barra
-    speedStart: 3, // velocidad inicial (px por paso)
-    speedMax: 7.5, // velocidad cuando la barra está casi llena
+    speedStart: 4, // velocidad inicial (px por paso)
+    speedMax: 7, // velocidad cuando la barra está casi llena
     spawnMin: 30, // pasos mínimos entre objetos
     spawnMax: 55, // pasos máximos entre objetos
     adultChance: 1, // probabilidad de que salga algo de adulto
@@ -193,10 +193,10 @@
   THERAPY_GAMES.cryo = {
     meta: {
       id: "cryo",
-      order: 2,
+      order: 3,
       icon: "🧊",
       name: "Cryo Cerebral Rebirth",
-      level: "medium",
+      level: "hard",
       desc: "Gateando hacia la cámara criogénica",
     },
 
