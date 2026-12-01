@@ -75,20 +75,42 @@
      Android: descarga normal; la imagen aparece en la galería / Google Fotos.
      Si el iPhone no deja compartir, muestra la imagen para mantenerla presionada. */
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  async function savePhoto(card, side, msg) {
-    if (!isIOS) { FSCards.download(card, { side }); msg.textContent = "Guardada en tus descargas / galería"; return; }
-    const blob = await FSCards.toBlob(card, { side });
-    const file = new File([blob], "free-spirits-" + card.serial.toLowerCase() + "-" + side + ".png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); msg.textContent = "Elige «Guardar imagen» para que quede en Fotos"; return; }
-      catch (e) { if (e && e.name === "AbortError") return; }
-    }
+  const blobs = {};
+  const blobFor = (card, side) => blobs[card.serial + side] || (blobs[card.serial + side] = FSCards.toBlob(card, { side }));
+
+  // muestra la imagen grande: mantenerla presionada permite guardarla en Fotos / galería
+  function showImage(blob) {
     const url = URL.createObjectURL(blob);
     const ov = document.createElement("div");
     ov.style.cssText = "position:fixed;inset:0;z-index:70;background:rgba(20,20,22,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;color:#f4f4f4;font:700 12px Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:center";
-    ov.innerHTML = '<img src="' + url + '" style="max-height:72vh;max-width:90vw;image-rendering:pixelated;-webkit-touch-callout:default"><div>Mantén presionada la imagen<br>y elige «Guardar en Fotos»</div><button class="fs-btn" type="button">Cerrar</button>';
+    ov.innerHTML = '<img src="' + url + '" style="max-height:72vh;max-width:90vw;image-rendering:pixelated;-webkit-touch-callout:default"><div>Mantén presionada la imagen<br>y elige «Guardar» / «Descargar imagen»</div><button class="fs-btn" type="button">Cerrar</button>';
     ov.querySelector("button").onclick = () => { ov.remove(); URL.revokeObjectURL(url); };
     document.body.appendChild(ov);
+  }
+
+  async function savePhoto(card, side, msg) {
+    const blob = await blobFor(card, side);
+    const name = "free-spirits-" + card.serial.toLowerCase() + "-" + side + ".png";
+    if (isIOS) {
+      // iPhone: hoja de compartir → «Guardar imagen» (queda en Fotos)
+      const file = new File([blob], name, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); msg.textContent = ""; return; }
+        catch (e) { if (e && e.name === "AbortError") { msg.textContent = ""; return; } }
+      }
+      showImage(blob);
+      return;
+    }
+    // Android / computador: descarga normal (la URL se mantiene viva para que Android termine de guardar)
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+    if (/Android/i.test(navigator.userAgent)) {
+      msg.innerHTML = 'Descargando… ¿no aparece en tu galería? <u id="fs-view" style="cursor:pointer">Ver imagen</u>';
+      const v = msg.querySelector("#fs-view"); if (v) v.onclick = () => showImage(blob);
+    } else msg.textContent = "Guardada en tus descargas";
   }
 
   function showForm() {
@@ -140,9 +162,10 @@
       </div>
     </div>`;
     view = FSCards.mount(modal.querySelector(".slot"), card, { scale: 3 });
+    blobFor(card, "front"); blobFor(card, "back"); // se preparan de antemano para que el botón responda al instante
     const m = modal.querySelector("#fs-m");
     modal.querySelector("#fs-dl").onclick = () => { savePhoto(card, view.side, m); if (window.fsTrack) fsTrack("carta-descargo"); };
-    modal.querySelector("#fs-sh").onclick = async () => { if (window.fsTrack) fsTrack("carta-compartio"); m.textContent = (await FSCards.share(card, { side: view.side })) || ""; };
+    modal.querySelector("#fs-sh").onclick = async () => { if (window.fsTrack) fsTrack("carta-compartio"); const r = await FSCards.share(card, { side: view.side }); m.textContent = r === "downloaded" ? "Guardada en tus descargas" : ""; };
     modal.querySelector("#fs-ag").onclick = () => close(true);
   }
 
