@@ -27,11 +27,11 @@
     dodgeCd: 16,        // espera antes de poder esquivar otra vez
     missPenalty: 15,    // pasos extra de recuperación si tu bofetada es esquivada
     // --- rival (controlado por el juego) ---
-    aiWindup: 11,       // pasos que tarda en pegar (más alto = más fácil esquivar)
+    aiWindup: 13,       // pasos que tarda en pegar (más alto = más fácil esquivar)
     aiSwingDur: 26,
-    aiGapMin: 8,       // pausa mínima entre sus ataques
-    aiGapMax: 33,       // pausa máxima entre sus ataques
-    aiDodge: 0.8,      // probabilidad de que esquive tu bofetada (0 a 1)
+    aiGapMin: 12,       // pausa mínima entre sus ataques
+    aiGapMax: 40,       // pausa máxima entre sus ataques
+    aiDodge: 0.6,      // probabilidad de que esquive tu bofetada (0 a 1)
     // --- ropa del jugador elegido ---
     blackSuit: { W: '#1d1d24', w: '#0e0e13', B: '#5d5d6b' },
   };
