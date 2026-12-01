@@ -1111,7 +1111,7 @@
   /* ===== 1 · EL BOLSO ===== */
   SC.push({
     id: "bolso",
-    title: "EL BOLSO",
+    title: "LA BOLSITA",
     sub: "CHECK-IN · RECEPCIÓN",
     who: ["paco"],
     accent: "#e8b93c",
@@ -1171,12 +1171,21 @@
       g.e(69, 73, 3, 3, "#e8b93c");
       g.p(68, 72, "#fff2b0");
       g.p(70, 74, "#a97a19");
-      for (let i = 0; i < 9; i++)
-        g.p(
-          61 + i,
-          64 - Math.round(Math.sin((i / 8) * Math.PI) * 4),
-          "#e8b93c",
-        );
+      // asa: arco centrado, sujeto a las dos esquinas de arriba del bolso
+      {
+        let py = 66;
+        for (let i = 0; i <= 11; i++) {
+          const hx = 64 + i,
+            hy = 66 - Math.round(Math.sin((i / 11) * Math.PI) * 7);
+          for (let yy = Math.min(py, hy); yy <= Math.max(py, hy); yy++) {
+            g.p(hx, yy, "#e8b93c");
+            g.p(hx, yy + 1, "#c99a22");
+          }
+          py = hy;
+        }
+        g.p(64, 66, "#a97a19");
+        g.p(75, 66, "#a97a19");
+      }
       // Paco de perfil (mira a la izquierda), recibiendo el bolso
       A(g, 84, 112, {
         who: "paco",
